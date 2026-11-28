@@ -78,7 +78,7 @@ Paragraph text in a DWG or DXF can carry codes inside it: colors per word, bold 
 
 When you edit such a text (double-click, {{cmd:TEXTEDIT}}, the Text field of the right panel, or {{cmd:FIND}} with Replace), you edit its plain words. A word you type goes into the run next to it and takes its color and style; the other codes stay where they are. If you retype a stacked fraction's numbers, that fraction becomes plain text. Setting the whole text from the Text field keeps the codes only where it can tell which words stayed.
 
-Font names (`\F`) are kept and saved, but everything is drawn in the one Helvetica-style font. There is no toolbar for typing codes yet.
+Font names (`\F`) are kept and saved. To format words yourself, use the formatting row of the paragraph text box: see [Format paragraph text](topic:format-paragraph-text).
 
 ## Point at something: multileaders
 
@@ -126,7 +126,7 @@ The mask covers lines under the text, on screen and when you plot. DWG 2004 or l
 
 ## Font
 
-All text is drawn in a Helvetica-style font, on screen and in PDFs. Text from opened drawings keeps its words, height and position, but not its original font (the name of a font inside paragraph text is kept in the file, see above).
+On screen, text is drawn in the font of its [text style](topic:text-styles) or of the words' own formatting, when that font is on your computer, and in a Helvetica-style font when it is not. Text in a style that names an SHX font you gave CadCraft is drawn in that font, on screen and in plots: see [Draw text in your own SHX fonts](topic:shx-fonts). Other text prints in Helvetica in a plotted PDF.
 
 In plotted PDFs, text in any European script, Cyrillic or Greek prints as itself (the PDF carries the letters it needs, and you can still select and search the text). Chinese, Japanese and Korean text prints as itself too (the plot fetches a larger font the first time it is needed). Arabic, Persian, Urdu and Hebrew text prints as itself as well (see the next section). Characters no font has a letter for print as "?", and the history says how many there were.
 

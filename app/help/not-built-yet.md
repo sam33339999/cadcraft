@@ -32,19 +32,18 @@ CadCraft is in development. This page lists what the current build does not do, 
 | Patterned hatches in a saved DXF | R12 has no hatch: they are saved as their outlines. Save as DWG to keep the pattern. |
 | Arrays another program made or can edit; rows and levels in path and polar arrays; an array that follows its path curve | An array made with ASsociative ({{cmd:ARRAY}}, {{cmd:ARRAYPATH}}; changed with {{cmd:ARRAYEDIT}}) is saved as a block reference with CadCraft's own numbers: other programs show, move, plot and explode it but cannot change its counts, and an array made in another program opens here as a plain block reference. A path array keeps a copy of its path: editing the curve afterwards does not move the items. |
 | Clipped sheet viewports to and from other programs | A viewport clipped with {{cmd:VPCLIP}} or made with {{cmd:MVIEW}} Polygonal or Object is saved with CadCraft's own outline: other programs open it as the rectangle round it, and a viewport clipped in another program opens here as its rectangle. DXF R12 keeps the rectangle only. |
-| {{cmd:STRETCH}} with a crossing polygon | Use one or more crossing windows. |
 | {{cmd:PEDIT}} Edit vertex (one vertex at a time at the command line) | Grips, and the vertex browser in Properties (every vertex, its widths and bulge). The rest of PEDIT is built: see [Splines and polylines](topic:splines). |
 | {{cmd:BREAK}}, {{cmd:LENGTHEN}}, {{cmd:OFFSET}}, {{cmd:TRIM}}, {{cmd:EXTEND}}, {{cmd:FILLET}} and {{cmd:JOIN}} on ellipses and splines | {{cmd:EXPLODE}} a spline (or {{cmd:PEDIT}} it) to get a polyline these commands take. |
 | Fillet and chamfer between an arc segment of a polyline and the segment next to it; fillet joining a line into a polyline | {{cmd:EXPLODE}} the polyline, then fillet the pieces. The fillet arc is added as its own object. |
 | Trim and extend: the Project option (3D) and extending a polyline's arc end | Trim in the plane of the drawing; for an arc end, explode the polyline or draw the arc again. |
 | OLE objects: inserting them, running or editing them; showing the ones in a DWG where the file puts them; metafile pictures | See [Pictures](topic:pictures#objects-from-other-programs-ole). A DXF's objects show as their bitmap or a labelled frame; a DWG's are kept, not drawn in place (OLELIST lists them and places a copy of a picture where you say). |
-| Typing formatting codes (bold, stacked fractions, colors per word) in paragraph text; fonts other than the one Helvetica-style font; columns | Formatting that came in a file is kept, drawn and saved (see Text); new paragraph text has one height and color. |
+| Typing stacked fractions in paragraph text; bullet or numbered lists, a tab ruler and justified paragraphs; columns; fonts other than Helvetica and your SHX fonts in a plotted PDF | The paragraph text box sets the font, size, bold, italic, underline, strike-through, colour and alignment of any part of a note: see [Format paragraph text](topic:format-paragraph-text). Stacked fractions that came in a file are kept, drawn and saved. SHX fonts you give CadCraft draw and plot: see [Draw text in your own SHX fonts](topic:shx-fonts). |
 | Paragraph text edited at its rotation | The editor opens level; the text keeps its rotation. |
 | Multileaders saved as multileader objects in a DXF | A DWG keeps them as multileaders, with every leader line and a block as content; a DXF keeps what they draw (lines, arrowheads, and the text or the block). |
 | In tables ({{cmd:TABLE}}): text that wraps inside a cell, tables that break into parts, a table style's own text style and colors per row kind in a dialog, a data link to a spreadsheet file (`.xlsx`) or one that reads the file by itself | A cell's text breaks only where you break it ({{key:Alt+Enter}}); widen the column. {{cmd:DATALINK}} reads a `.csv` file, and {{cmd:DATALINKUPDATE}} asks you to choose the file again. {{cmd:DATAEXTRACTION}} and {{cmd:COUNTTABLE}} make a table that does not follow the drawing by itself: run them again (a live count: {{cmd:BOMTABLE}}). |
 | Attribute definitions kept on their own in a saved file (outside a block), multiple-line attributes | Put attribute definitions into a block before saving: on their own they save as text showing the tag. |
 | Layer states (saving and restoring which layers are on) | Use {{cmd:LAYISO}} / {{cmd:LAYUNISO}}, or turn layers on and off by hand. |
-| Window polygon and crossing polygon selection, and saved selection filters | Fence (`F`), Window, Crossing, Remove (`R`), {{cmd:QSELECT}} for a rule. |
+| Window polygon and crossing polygon typed at `Select objects` (`WP`, `CP`), and saved selection filters | Press and drag to draw a window or crossing lasso: see [Lasso selection](topic:lasso-selection). {{cmd:STRETCH}} takes a crossing lasso as its window. Fence (`F`), Window, Crossing, Remove (`R`), {{cmd:QSELECT}} for a rule. |
 
 
 ## The Properties panel
@@ -64,10 +63,9 @@ CadCraft is in development. This page lists what the current build does not do, 
 | Not built yet | Instead, today |
 |---|---|
 | Tracking from points across commands, and the tracking settings dialog (relative polar angles, extra angles) | {{cmd:POLARANG}} sets the step; acquire the points again in the next command. |
-| Snap to grid | Type coordinates; the grid is a visual guide only. |
 | Arc and Length options while picking an area's corners, and MEASUREGEOM Volume | Draw the outline with {{cmd:PLINE}} (arcs included), then {{cmd:AREA}} `O`. |
 | Dynamic input for grips, and its options list (the down arrow) | The command line shows the options. |
-| Angles in degrees-minutes-seconds, grads or surveyor's bearings | Type decimal degrees: `30.5` for 30°30'. |
+| Angles typed or shown in grads or radians | Type decimal degrees, degrees-minutes-seconds (`30d30'`) or a surveyor's bearing (`N45d23'30"E`), and choose how angles show with {{cmd:AUNITS}}: see [Bearings and angles](topic:bearings-and-angles). |
 | A view manager dialog; named views of a sheet that come back on that sheet | {{cmd:NAMEDVIEW}} lists and restores views. A saved file keeps them, but a sheet's views come back on the first sheet. |
 
 ## Sheets, dimensions and plotting
