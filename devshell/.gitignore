@@ -1,2 +1,2 @@
-# libraries serve.mjs downloads by version
-vendor/
+# libraries serve.mjs downloads by version (devshell/vendor/ only; site/assets/vendor/ holds the shell libraries)
+/vendor/

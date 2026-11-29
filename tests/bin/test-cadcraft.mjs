@@ -1660,7 +1660,10 @@ section('A copied area pasted at its true size (0.8 D8.15; PASTEAREA, pastepic.j
 section('EXPORTPOINTS: points for BIM and survey programs (0.6 DF.7; ptexport.js)');
 {
   const PX = await load('ptexport.js');
-  const CP = await import(pathToFileURL(path.join(ROOT, 'public_html/assets/apps/civilcraft/dev/points.js')).href);   // CivilCraft's own reader
+  // CivilCraft's own reader reads the files back; a clone of this app alone does not have it (the checks that need it are skipped)
+  const CPF = path.join(ROOT, 'public_html/assets/apps/civilcraft/dev/points.js');
+  const CP = fs.existsSync(CPF) ? await import(pathToFileURL(CPF).href) : null;
+  if (!CP) console.log('  (skipped: reading the files back with CivilCraft\'s point reader — public_html/assets/apps/civilcraft is not here)');
   const h = harness();
   const files = [];
   h.host.saveBlob = (name, data, mime) => files.push({ name, data, mime });
@@ -1675,15 +1678,15 @@ section('EXPORTPOINTS: points for BIM and survey programs (0.6 DF.7; ptexport.js
   // every point (Enter at the selection), PNEZD, metres, CSV
   await h.type('EXPORTPOINTS', '', 'PNEZD', 'M', 'C', '101');
   const f1 = files.pop();
-  const back = CP.parsePoints(f1.data, { format: 'PNEZD' });
-  ok(f1.name === 'Drawing1-points.csv' && back.points.length === 2 && back.points[0].n === '101' && near(back.points[0].x, 1) && near(back.points[0].y, 2) && near(back.points[1].x, 3.5005, 6e-4) && near(back.points[1].z, 0.12) && /\r\n$/.test(f1.data),
+  const back = CP ? CP.parsePoints(f1.data, { format: 'PNEZD' }) : null;
+  if (CP) ok(f1.name === 'Drawing1-points.csv' && back.points.length === 2 && back.points[0].n === '101' && near(back.points[0].x, 1) && near(back.points[0].y, 2) && near(back.points[1].x, 3.5005, 6e-4) && near(back.points[1].z, 0.12) && /\r\n$/.test(f1.data),
     'Enter = every POINT: PNEZD in metres, numbered from 101, read back by CivilCraft\'s point reader', f1.data);
   // a selection with a block: its insertion point, the attribute as the description (quoted: it holds a comma / quotes)
   h.host.setSelection(new Set(h.doc.all().filter((e) => e.type === 'point' || e.type === 'insert').map((e) => e.id)));
   await h.type('EXPORTPOINTS', 'DESC', 'PENZD', 'D', 'C', '1');
-  const f2 = files.pop(), b2 = CP.parsePoints(f2.data, { format: 'PENZD' });
-  const blk = b2.points.find((p) => p.n === '3');
-  ok(b2.points.length === 3 && blk && near(blk.x, 5000) && near(blk.y, 6000) && blk.d === 'MANHOLE "A"' && f2.data.includes('"MANHOLE ""A"""'), 'a block\'s insertion point with its attribute as the description, PENZD, drawing units', f2.data);
+  const f2 = files.pop(), b2 = CP ? CP.parsePoints(f2.data, { format: 'PENZD' }) : null;
+  const blk = b2?.points.find((p) => p.n === '3');
+  if (CP) ok(b2.points.length === 3 && blk && near(blk.x, 5000) && near(blk.y, 6000) && blk.d === 'MANHOLE "A"' && f2.data.includes('"MANHOLE ""A"""'), 'a block\'s insertion point with its attribute as the description, PENZD, drawing units', f2.data);
   ok(h.log.includes(EN('cmd.exportpoints.done', { n: 3, blocks: 1, file: 'Drawing1-points.csv', format: 'PENZD', units: EN('cmd.exportpoints.u.drawing'), coords: EN('cmd.exportpoints.c.world') })), 'it says what it wrote');
   // XYZ, tab-separated TXT, in a UCS turned 90°
   h.doc.ucs = { x: 1000, y: 2000, ang: Math.PI / 2 };
@@ -4920,6 +4923,8 @@ section('A twisted viewport is saved so every reader shows the same area (CAD-TW
   const { saveDwg } = await load('dwg-save.js');
   const { writeDxf2000 } = await load('dxf2000.js');
   const BIM = path.join(ROOT, 'public_html/assets/apps/bimcraft/dev');
+  if (!fs.existsSync(path.join(BIM, 'dwg-compile.js'))) console.log('  (skipped: drawings BimCraft compiles — public_html/assets/apps/bimcraft is not here)');
+  else {
   const { compileDrawing } = await import(pathToFileURL(path.join(BIM, 'dwg-compile.js')).href);
   const { readDxfModel } = await import(pathToFileURL(path.join(BIM, 'dxf-model.js')).href);
   const tw = 0.3, look = { x: 50, y: 40 };
@@ -4959,6 +4964,7 @@ section('A twisted viewport is saved so every reader shows the same area (CAD-TW
   const acad = readDwg(saveDwg(d, { version: '2018' }).bytes);
   for (const e of acad.blocks.flatMap((b) => b.entities || [])) if (e.type === 'VIEWPORT' && near(e.center?.x, 200)) { e.viewCenter = vc; e.viewTarget = { ...tg, z: 0 }; }
   { const b = new Doc(); b.load(importDwg(acad, { versionTag: 'x' })); ok(cadOk(b), 'an AutoCAD-style twisted viewport (view target + turned centre) opens on the model point it shows', JSON.stringify(vpOf(b) && [vpOf(b).cx, vpOf(b).cy])); }
+  }
 }
 
 section('Objects in their own coordinate system, blocks as placed (0.6 DF.1; ocs.js, fixtures/dwg/df1-ocs-blocks.*)');
@@ -6882,7 +6888,10 @@ section('OLE objects: their picture, or a labelled frame (0.7 D7.23; ole.js)');
   ok(saveDwg(kept, { version: '2018' }).report.notes.some((n) => /OLE objects kept/.test(n)), 'the save report says they were kept');
   function rnd2(n) { const a = new Uint8Array(n); let x = 5; for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) >>> 0; a[i] = x >>> 24; } return a; }
   // the compound file reader
-  const { writeCfb } = await import(pathToFileURL(path.join(ROOT, 'tools/fixtures/cfb.mjs')).href);
+  const CFB = path.join(ROOT, 'tools/fixtures/cfb.mjs');
+  if (!fs.existsSync(CFB)) console.log('  (skipped: the compound file reader against tools/fixtures/cfb.mjs, which is not here)');
+  else {
+  const { writeCfb } = await import(pathToFileURL(CFB).href);
   const big = Ole.readCfb(Ole.fromB64(f1.ole.data));
   ok(big && [...big.keys()].some((k) => /OlePres000$/.test(k)) && [...big.keys()].some((k) => /CompObj$/.test(k)), 'readCfb lists the streams of a compound file (names with their control characters)', big && [...big.keys()].join('|'));
   // a compound file with a mini stream (streams under 4096 bytes), built by hand: header, FAT, directory, miniFAT, mini stream
@@ -6926,6 +6935,7 @@ section('OLE objects: their picture, or a labelled frame (0.7 D7.23; ole.js)');
     const pk = writeCfb([{ path: '\u0001Ole10Native', data: Buffer.concat([Buffer.from('....Picture.png\0C:\\x\\Picture.png\0'), png]) }]);
     const pv = Ole.olePreview(new Uint8Array(pk));
     ok(pv && pv.mime === 'image/png' && pv.w === 1 && pv.h === 1, 'a PNG packaged in an \\x01Ole10Native stream is found', JSON.stringify(pv && { mime: pv.mime, w: pv.w }));
+  }
   }
 }
 
