@@ -226,7 +226,7 @@ export class CadHost {
     this.beforeInput?.();
     const E = this.engine;
     if (!args.length) { if (this.nested) { E.escape(); await this.nested.promise; } return true; }
-    for (const a of args) {
+    for (const [ai, a] of args.entries()) {
       if (a === null || a === undefined) continue;
       if (!this.nested) {
         if (typeof a !== 'string') throw new Error(t('lisp.cmd.notname'));
@@ -239,6 +239,12 @@ export class CadHost {
         }
         this.start(cmd);
         await this.settle(null);
+        // -NAME with no command-line form falls back to NAME (a panel): when that ended at once, the routine's next answers
+        // ("M", "WALLS" …) would start commands of their own (M = MOVE). Stop the routine instead.
+        if (/^-/.test(name) && !/^-/.test(cmd.name) && !this.nested && args.slice(ai + 1).some((x) => x !== null && x !== undefined && x !== '')) {
+          this.print(t('lisp.cmd.nodash', { name: name.toUpperCase(), cmd: cmd.name }));
+          throw new Error(t('lisp.cmd.nodash', { name: name.toUpperCase(), cmd: cmd.name }));
+        }
         continue;
       }
       const w = E.waiting;

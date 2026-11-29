@@ -351,6 +351,19 @@ export function nextTyped(rest, expecting) {
  * resume: true). All of it = ONE undo step, labelled prefix + the commands run (or label).
  * `capture(fn)` collects what the commands print (the host decides how: headless keeps it, the page also shows it).
  */
+/**
+ * A command that ended at once and must not let the next answers be typed as commands: an unknown name, or a -NAME that has
+ * no command-line form here and fell back to NAME (a panel or dialog), as -LAYER once did — its "M" then ran MOVE.
+ * → the error that stops the input, or null.
+ */
+export function startedWrong(s) {
+  if (!s || !s.typed) return null;
+  const typed = s.typed.toUpperCase();
+  if (!s.cmd) return 'Unknown command "' + typed + '": the rest of the input was not typed, so its answers do not run as commands of their own.';
+  if (/^-/.test(typed) && !/^-/.test(s.cmd)) return typed + ' has no command-line form in CadCraft (it opened ' + s.cmd + ' and ended): the rest of the input was not typed, so its answers do not run as commands of their own.';
+  return null;
+}
+
 export async function runInput(engine, doc, host, input, { select = null, label = null, prefix = '', timeout = 60000, capture, keepOpen = false, resume = false } = {}) {
   const typed = !Array.isArray(input);
   const lines = typed ? scriptLines(input) : input;
@@ -365,18 +378,23 @@ export async function runInput(engine, doc, host, input, { select = null, label 
     const before = snapshot(doc);
     const mark = doc.mark();
     let error = null, waiting = null;
-    const one = async (raw) => {
+    const one = async (raw, more) => {
+      const starts = typeof raw === 'string' && !engine.busy && /^[^\s(!]/.test(raw.trim());   // a command name (not Enter, not LISP)
+      if (starts) engine.lastStart = null;
       const r = feed(engine, doc, host, raw);
       if (r) { error = r; return false; }
       if (!(await settle(engine, timeout))) { error = 'The command did not finish within ' + Math.round(timeout / 1000) + ' s.'; return false; }
+      const stop = starts && more && !engine.busy ? startedWrong(engine.lastStart) : null;
+      if (stop) { error = stop; return false; }
       return true;
     };
-    outer: for (const raw of lines) {
-      if (!typed || typeof raw !== 'string') { if (!(await one(raw))) break; continue; }
+    outer: for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i];
+      if (!typed || typeof raw !== 'string') { if (!(await one(raw, i < lines.length - 1))) break; continue; }
       let rest = raw;
       do {
         const [piece, more] = nextTyped(rest, engine.busy ? engine.expects : null);
-        if (!(await one(piece))) break outer;
+        if (!(await one(piece, more !== null || i < lines.length - 1))) break outer;
         rest = more;
       } while (rest !== null);
     }

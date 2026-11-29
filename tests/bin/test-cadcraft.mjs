@@ -3503,6 +3503,35 @@ section('Layer tools (LAYISO, LAYUNISO, LAYOFF, LAYFRZ, LAYMCUR, LAYON, LAYTHW; 
     'COUNT, E, A: one row per reference with its attribute values; formulas defused, commas quoted', JSON.stringify(a.slice(0, 400)));
 }
 
+section('-LAYER at the command line, and typed input that must not run as commands (layertools.js, agents.js runInput)');
+{
+  const LT = await load('layertools.js');
+  const A = await load('agents.js');
+  const { doc, host, eng, log, type, tick } = harness();
+  ok(eng.c && (await load('commands.js')).lookup('-LAYER')?.name === '-LAYER', '-LAYER is its own command (not LAYER, the panel)');
+  ok(LT.layersMatching({ layers: new Map([['Walls', {}], ['WALL-2', {}], ['Doors', {}]]) }, 'wall*,DOORS').join() === 'Walls,WALL-2,Doors', 'layersMatching: commas, * and any case');
+  ok(LT.aciTyped('red') === 1 && LT.aciTyped('42') === 42 && LT.aciTyped('0') === null && LT.aciTyped('pink') === null, 'aciTyped: numbers 1–255 and the seven names');
+  await type('-LAYER', 'M', 'Walls', 'N', 'Doors,Bad*,Notes', 'C', 'blue', 'Doors,Notes', 'F', 'Walls', 'F', 'Notes', 'LW', '0.35', 'Notes', 'P', 'N', 'Notes', '');
+  const L = (n) => doc.layers.get(n);
+  ok(doc.current.layer === 'Walls' && L('Walls')?.on && !L('Walls')?.frozen, '-LAYER Make: new layer, current; freezing the current layer is refused', doc.current.layer + ' ' + JSON.stringify(L('Walls')));
+  ok(L('Doors')?.color === 5 && L('Notes')?.color === 5 && !doc.layers.has('Bad*') && /cannot be a layer name/.test(log.join('\n')), '-LAYER New with a list (a bad name refused) and Color by name', JSON.stringify([L('Doors'), L('Notes')]));
+  ok(L('Notes')?.frozen && L('Notes')?.lineweight === 0.35 && L('Notes')?.plot === false, '-LAYER Freeze, LWeight, Plot No', JSON.stringify(L('Notes')));
+  const steps = doc.undoStack.length;
+  await type('-LAYER', 'OFF', 'Walls', 'N', '');
+  ok(L('Walls').on && doc.undoStack.length === steps, 'OFF on the current layer asks first; No keeps it on and changes nothing', JSON.stringify(L('Walls')));
+  await type('-LAYER', 'R', 'Doors', 'Doors-Ext', '');
+  ok(doc.layers.has('Doors-Ext') && !doc.layers.has('Doors'), '-LAYER Rename');
+  // runInput (command_run, .scr): an unknown command or a -NAME that fell back to a panel ends the input
+  doc.change('x', () => doc.add({ type: 'line', layer: '0', x1: 0, y1: 0, x2: 10, y2: 0 }));
+  const id = doc.all().find((e) => e.type === 'line').id;
+  let r = await A.runInput(eng, doc, host, ['-NOSUCH', 'M', 'ALL', '', '0,0', '50,0']);
+  ok(/Unknown command "-NOSUCH"/.test(r.error || '') && doc.get(id).x1 === 0, 'runInput: after an unknown command the rest is not typed (its "M" would start MOVE)', JSON.stringify(r));
+  ok(A.startedWrong({ typed: '-PURGE', cmd: 'PURGE' }) && A.startedWrong({ typed: 'NOSUCH', cmd: null }) && !A.startedWrong({ typed: 'LINE', cmd: 'LINE' }) && !A.startedWrong({ typed: '-LAYER', cmd: '-LAYER' }), 'startedWrong: a fallen-back -NAME and an unknown name stop; a real command does not (runInput asks only when the command already ended)');
+  r = await A.runInput(eng, doc, host, 'LINE 0,5 10,5  CIRCLE 0,0 3  ');
+  ok(!r.error && doc.all().filter((e) => e.type === 'circle').length === 1, 'runInput: chained commands still run', JSON.stringify(r));
+  await tick();
+}
+
 section('DXF 2000 save (0.4 C17; dxf2000.js)');
 {
   const { writeDxf2000 } = await load('dxf2000.js');

@@ -280,6 +280,20 @@ section('(command …)');
   r = await lisp(h, '(list (getvar "CMDACTIVE") (getcname "l"))');
   ok(r.text === '(0 "LINE")', 'CMDACTIVE, getcname of an alias', r.text);
 }
+{
+  // -LAYER at the command line (layertools.js), and a -NAME with no command-line form never lets its answers run as commands
+  const h = harness();
+  await lisp(h, '(command "LINE" \'(0 0) \'(10 0) "")');
+  const line = h.doc.all()[0];
+  let r = await lisp(h, '(command "-LAYER" "M" "DOORS" "") (getvar "CLAYER")');
+  ok(r.ok && h.doc.layers.has('DOORS') && h.doc.current.layer === 'DOORS', '(command "-LAYER" "M" name "") makes the layer and sets it current', JSON.stringify(r));
+  const at = { x1: h.doc.get(line.id).x1, x2: h.doc.get(line.id).x2 };
+  ok(at.x1 === 0 && at.x2 === 10 && !/MOVE/.test(h.log.join('\n')), '… and its "M" does not start MOVE (it did when -LAYER fell back to the Layers panel)', h.log.slice(-6).join(' | '));
+  r = await lisp(h, '(command "-LAYER" "N" "A1,A2" "C" "1" "A*" "LO" "A1" "")');
+  ok(r.ok && h.doc.layers.get('A1')?.color === 1 && h.doc.layers.get('A2')?.color === 1 && h.doc.layers.get('A1')?.locked && !h.doc.layers.get('A2')?.locked, '-LAYER New (a list), Color by pattern, LOck', JSON.stringify([...h.doc.layers.values()].map((l) => [l.name, l.color, l.locked])));
+  r = await lisp(h, '(command "-PURGE" "M" "*" "N")');
+  ok(!r.ok && /no command-line form/.test(r.error || '') && h.doc.get(line.id).x1 === 0, 'a -NAME that falls back to a panel and ends stops the routine before its answers run as commands', r.error);
+}
 
 // ---------------------------------------------------------------------------
 section('Objects as DXF lists');

@@ -1061,6 +1061,18 @@ Aliases: `U` for {{cmd:UNDO}}; {{cmd:REDO}} has none. Also {{key:Mod+Z}} and {{k
 
 Aliases: `LA`. Jumps to the {{ui:Layers}} panel.
 
+### -LAYER
+
+The layer table at the command line, for scripts, LISP routines and assistants. `Enter an option [?/Make/Set/New/Rename/ON/OFF/Color/Ltype/LWeight/Plot/Freeze/Thaw/LOck/Unlock]` repeats until {{key:Enter}}:
+
+- `?` lists the layers; `M` makes a layer (when it is new) and sets it current; `S` sets an existing one current; `N` makes new layers (names with commas between them); `R` renames one.
+- `ON`, `OFF`, `F` (freeze), `T` (thaw), `LO` (lock), `U` (unlock), `C` (a colour number 1–255 or a name such as `red`), `L` (a linetype the drawing has), `LW` (a lineweight in mm, or `Default`) and `P` (`Plot` or `No plot`) then ask for the layers: names with commas between them, `*` and `?` matching any, {{key:Enter}} for the current layer.
+- The current layer is never frozen, and turning it off asks first. Each option is one undo step.
+
+Example: `(command "-LAYER" "M" "WALLS" "C" "1" "WALLS" "")`.
+
+A command written with a leading `-` that CadCraft has no command-line form for opens its panel or dialog. In a script, a LISP routine or an assistant's input, CadCraft then stops instead of typing the next answers, so they never start commands of their own.
+
 ### LINETYPE, LWEIGHT, LTSCALE
 
 {{cmd:LINETYPE}} (`LT`): `Enter linetype for new objects` — `ByLayer`, `ByBlock` or a name (`?` lists them: Continuous, the drawing's own, and DASHED, HIDDEN, CENTER, PHANTOM, DOT, DASHDOT, BORDER, DIVIDE with their `2` (half) and `X2` (double) sizes). {{cmd:LWEIGHT}} (`LW`): the lineweight for new objects in mm, or `ByLayer`, `ByBlock`, `Default`. {{cmd:LTSCALE}} (`LTS`): the drawing's linetype scale (undoable). {{cmd:LWDISPLAY}} (`LWT`): `Show lineweights [ON/OFF]` — the same as the {{ui:LWT}} button in the status bar. See [Line weights and linetypes](topic:units-papers-scales#line-weights-and-linetypes).
