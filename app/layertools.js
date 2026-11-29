@@ -9,6 +9,7 @@
  *   LAYFRZ     freeze the layer of each object you pick (U takes the last one back)
  *   LAYMCUR    make the layer of the object you pick (or the selected one) current
  *   LAYON      turn every layer on · LAYTHW  thaw every layer
+ *   -LAYER     the layer table at the command line, for scripts and LISP (?/Make/Set/New/Rename/ON/OFF/Color/Ltype/LWeight/Plot/Freeze/Thaw/LOck/Unlock)
  *   LINETYPE (LT) / LWEIGHT (LW)   the linetype / lineweight new objects get · LTSCALE (LTS)  the drawing's linetype scale
  *   LAYMRG     merge layers into a target (their objects move; model, sheets, blocks) · LAYDEL  delete a layer and its objects
  *   RENAME (-RENAME, REN)   rename a layer or a block (references follow) — 0.4 C25; mergeLayers / deleteLayer / renameBlock
@@ -463,4 +464,148 @@ export function installLayerTools(def, opt) {
       return;
     }
   }, { noRepeat: true, keepSelection: true, help: () => t('cmd.lweight.help') });
+
+  def('-LAYER', [], (c) => layerLine(c, opt), { noRepeat: true, keepSelection: true, help: () => t('cmd.layerline.help') });
+}
+
+// ---- -LAYER: the layer table at the command line, for scripts and LISP ----
+// Without it, lookup() read -LAYER as LAYER (the panel), and a script's answers ("M", "WALLS", …) ran as commands of their own.
+
+/** The name rule layers share with the other named things (UCS_NAME_RE in ucs.js): no < > / \ " : ; ? * | , = ` */
+const LAYER_NAME_RE = /^[^<>/\\":;?*|,=`]{1,255}$/;
+const ACI_WORDS = { RED: 1, YELLOW: 2, GREEN: 3, CYAN: 4, BLUE: 5, MAGENTA: 6, WHITE: 7 };
+
+/** Layer names `text` names: a list split at commas, each a name or a pattern (* any run, ? one character), any case. */
+export function layersMatching(doc, text) {
+  const names = [...doc.layers.keys()];
+  const out = [];
+  for (const part of String(text ?? '').split(',').map((s) => s.trim()).filter(Boolean)) {
+    const re = new RegExp('^' + part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+    for (const n of names) if (re.test(n) && !out.includes(n)) out.push(n);
+  }
+  return out;
+}
+
+/** A colour typed as a number 1–255 or one of the seven names → its number, or null. */
+export function aciTyped(s) {
+  const u = String(s ?? '').trim().toUpperCase();
+  if (ACI_WORDS[u]) return ACI_WORDS[u];
+  const n = Number(u);
+  return Number.isInteger(n) && n >= 1 && n <= 255 ? n : null;
+}
+
+async function layerLine(c, opt) {
+  const doc = c.doc;
+  const ask = async (prompt, dflt) => String((await c.string(prompt, dflt !== undefined ? { default: dflt } : {})) ?? '').trim();
+  const existing = (s) => [...doc.layers.keys()].find((n) => n.toUpperCase() === String(s).toUpperCase()) || null;
+  const done = (n) => c.print(t('cmd.layerline.done', { n }));
+  /** Change the layers a pattern names (default: the current layer) in one undo step; → how many changed. */
+  const apply = async (label, patch, { refuseCurrent = null } = {}) => {
+    const pattern = await ask(t('cmd.layerline.pattern'), doc.current.layer);
+    const hit = layersMatching(doc, pattern || doc.current.layer);
+    if (!hit.length) { c.print(t('cmd.layerline.none', { pattern })); return; }
+    let targets = hit;
+    if (refuseCurrent && hit.includes(doc.current.layer)) {
+      if (refuseCurrent === 'freeze') { c.print(t('cmd.layerline.freezecurrent', { layer: doc.current.layer })); targets = hit.filter((n) => n !== doc.current.layer); }
+      else {
+        const k = await c.keyword(t('cmd.layerline.offcurrent', { layer: doc.current.layer }), { options: [opt('Y', t('opt.yes')), opt('N', t('opt.no'))], default: 'N' });
+        if ((k?.option ?? k) !== 'Y') targets = hit.filter((n) => n !== doc.current.layer);
+      }
+    }
+    const { result } = changeLayers(doc, '-LAYER', (s) => {
+      let k = 0;
+      for (const l of s.list) if (targets.includes(l.name) && Object.keys(patch).some((key) => l[key] !== patch[key])) { Object.assign(l, patch); k++; }
+      return k;
+    });
+    done(result || 0);
+  };
+  const options = () => [opt('?', '?'), opt('M', 'Make'), opt('S', 'Set'), opt('N', 'New'), opt('R', 'Rename'), opt('ON', 'ON'), opt('OFF', 'OFF'),
+    opt('C', 'Color'), opt('L', 'Ltype'), opt('LW', 'LWeight'), opt('P', 'Plot'), opt('F', 'Freeze'), opt('T', 'Thaw'), opt('LO', 'LOck'), opt('U', 'Unlock')];
+  for (;;) {
+    const k = await c.keyword(t('cmd.layerline.option'), { options: options() });
+    const o = k?.option ?? k;
+    if (!o) return;
+    if (o === '?') {
+      const pattern = await ask(t('cmd.layerline.pattern.list'), '*');
+      for (const n of layersMatching(doc, pattern || '*')) {
+        const l = doc.layers.get(n);
+        const state = [l.on ? 'on' : 'off', l.frozen ? 'frozen' : 'thawed', l.locked ? 'locked' : 'unlocked', l.plot === false ? 'no plot' : 'plot'].join(', ');
+        c.print(t('cmd.layerline.row', { mark: n === doc.current.layer ? '* ' : '  ', name: n, state, color: l.color, linetype: l.linetype || 'Continuous', lineweight: lwLabel(l.lineweight) }));
+      }
+      continue;
+    }
+    if (o === 'M' || o === 'S') {
+      const s = await ask(t(o === 'M' ? 'cmd.layerline.name.make' : 'cmd.layerline.name.set'), doc.current.layer);
+      if (!s) continue;
+      const have = existing(s);
+      if (!have && o === 'S') { c.print(t('cmd.layer.none', { layer: s })); continue; }
+      if (!have && !LAYER_NAME_RE.test(s)) { c.print(t('cmd.layerline.bad_name', { name: s })); continue; }
+      const name = have || s;
+      changeLayers(doc, '-LAYER', (st) => {
+        let l = st.list.find((x) => x.name === name);
+        if (!l) { l = { name, color: 7, on: true, frozen: false, locked: false, plot: true, linetype: 'Continuous', lineweight: -3 }; st.list.push(l); }
+        l.on = true; l.frozen = false; st.current = name;
+      });
+      c.print(t('cmd.layerline.current', { layer: name }));
+      continue;
+    }
+    if (o === 'N') {
+      const names = (await ask(t('cmd.layerline.name.new'))).split(',').map((s) => s.trim()).filter(Boolean);
+      const bad = names.filter((n) => !LAYER_NAME_RE.test(n));
+      for (const n of bad) c.print(t('cmd.layerline.bad_name', { name: n }));
+      const fresh = names.filter((n) => LAYER_NAME_RE.test(n) && !existing(n)).filter((n, i, a) => a.findIndex((x) => x.toUpperCase() === n.toUpperCase()) === i);
+      for (const n of names) if (LAYER_NAME_RE.test(n) && existing(n)) c.print(t('cmd.layerline.exists', { layer: existing(n) }));
+      if (fresh.length) changeLayers(doc, '-LAYER', (st) => { for (const name of fresh) st.list.push({ name, color: 7, on: true, frozen: false, locked: false, plot: true, linetype: 'Continuous', lineweight: -3 }); });
+      if (fresh.length) c.print(t('cmd.layerline.made', { n: fresh.length, list: listOf(fresh) }));
+      continue;
+    }
+    if (o === 'R') {
+      const from = existing(await ask(t('cmd.layerline.name.old')));
+      if (!from) { c.print(t('cmd.layerline.none', { pattern: '' })); continue; }
+      const to = await ask(t('cmd.layerline.name.to', { layer: from }));
+      if (!to) continue;
+      if (from === '0') { c.print(t('cmd.layerline.zero')); continue; }
+      if (!LAYER_NAME_RE.test(to)) { c.print(t('cmd.layerline.bad_name', { name: to })); continue; }
+      if (existing(to) && existing(to) !== from) { c.print(t('cmd.layerline.exists', { layer: existing(to) })); continue; }
+      doc.setLayer(from, { name: to });
+      doc.emitLayers();
+      c.print(t('cmd.layerline.renamed', { from, to }));
+      continue;
+    }
+    if (o === 'ON') { await apply('ON', { on: true }); continue; }
+    if (o === 'OFF') { await apply('OFF', { on: false }, { refuseCurrent: 'off' }); continue; }
+    if (o === 'F') { await apply('F', { frozen: true }, { refuseCurrent: 'freeze' }); continue; }
+    if (o === 'T') { await apply('T', { frozen: false }); continue; }
+    if (o === 'LO') { await apply('LO', { locked: true }); continue; }
+    if (o === 'U') { await apply('U', { locked: false }); continue; }
+    if (o === 'C') {
+      const s = await ask(t('cmd.layerline.color'));
+      const color = aciTyped(s);
+      if (color === null) { c.print(t('cmd.layerline.bad_color', { value: s })); continue; }
+      await apply('C', { color });
+      continue;
+    }
+    if (o === 'L') {
+      const s = await ask(t('cmd.layerline.ltype'), 'Continuous');
+      const name = linetypeNames(doc).find((n) => n.toUpperCase() === s.toUpperCase());
+      if (!name) { c.print(t('cmd.layerline.bad_ltype', { name: s })); continue; }
+      await apply('L', { linetype: name });
+      continue;
+    }
+    if (o === 'LW') {
+      const s = await ask(t('cmd.layerline.lweight'), 'Default');
+      let v;
+      if (/^default$/i.test(s)) v = -3;
+      else { const n = Number(s); v = Number.isFinite(n) ? LINEWEIGHTS.find((w) => Math.abs(w - n) < 1e-9) : undefined; }
+      if (v === undefined) { c.print(t('cmd.lweight.unknown', { value: s })); continue; }
+      await apply('LW', { lineweight: v });
+      continue;
+    }
+    if (o === 'P') {
+      const k2 = await c.keyword(t('cmd.layerline.plotask'), { options: [opt('P', 'Plot'), opt('N', 'No plot')], default: 'P' });
+      const p = k2?.option ?? k2;
+      if (!p) continue;
+      await apply('P', { plot: p === 'P' });
+    }
+  }
 }

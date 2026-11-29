@@ -122,6 +122,8 @@ export class Engine {
   /** Start a command by name or alias. */
   async run(name) {
     const cmd = lookup(name);
+    // what was typed and what it started (null: unknown), for the callers that type for someone else (agents.js runInput)
+    this.lastStart = { typed: String(name).trim(), cmd: cmd ? cmd.name : null };
     if (!cmd) { this.host.print(t('cmd.unknown', { name: String(name).toUpperCase() })); return; }
     if (this.running) { this.escape(); await this.done; }
     if (!cmd.noRepeat) this.last = cmd.name;

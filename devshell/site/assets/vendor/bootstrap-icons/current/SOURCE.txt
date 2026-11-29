@@ -1,0 +1,1 @@
+bootstrap-icons 1.13.2 — https://github.com/twbs/icons. font/bootstrap-icons.min.css and font/fonts/ from the release of that version, unchanged (checked against the npm package bootstrap-icons@1.13.2, sha256 equal). Taken from the CadCraft 0.11.0 browser edition. See THIRD_PARTY.md.

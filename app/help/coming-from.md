@@ -99,9 +99,9 @@ Plot style tables work by color, as CTB files do: Monochrome, Colour and Graysca
 
 As you know it: double-click inside a viewport (or type {{cmd:MSPACE}}) to work on the model through it, and double-click outside it (or {{cmd:PSPACE}}) to go back to the sheet. Inside, pan and zoom change what the viewport shows, unless its display is locked; then they move the sheet. Clicking a tab under the drawing also leaves the viewport. See [Work on the model through a viewport](topic:sheets-and-viewports#work-on-the-model-through-a-viewport).
 
-### Tracking and dynamic input yes, grid snap not yet
+### Tracking, dynamic input and grid snap
 
-The grid is for looking at only; points do not snap to it (there is no F9 snap mode). Polar tracking ({{key:F10}}, step set with {{cmd:POLARANG}}) and object snap tracking ({{key:F11}}: rest on a snap point to acquire it) work as you know them; see [Snap to objects](topic:object-snaps#polar-tracking). Dynamic input ({{key:F12}}) shows distance and angle (or X and Y) by the crosshair; see [Coordinate and distance entry](topic:coordinate-entry#dynamic-input).
+Snap to grid ({{key:F9}}) takes the nearest grid point when no object snap took the point; the snap spacing is the grid's ({{cmd:GRID}}), and there is no separate SNAP command. Polar tracking ({{key:F10}}, step set with {{cmd:POLARANG}}) and object snap tracking ({{key:F11}}: rest on a snap point to acquire it) work as you know them; see [Snap to objects](topic:object-snaps#polar-tracking). Dynamic input ({{key:F12}}) shows distance and angle (or X and Y) by the crosshair; see [Coordinate and distance entry](topic:coordinate-entry#dynamic-input).
 
 ### Feet and inches
 

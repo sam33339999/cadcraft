@@ -6,7 +6,7 @@
  *
  *   node bin/test-cadcraft-browser-geo_PART_2.mjs [--shots <dir>]
  *
- * Run as root (a session minted by `sudo -u www-data php tools/cadcraft-test/admin.php session` for the test admin
+ * Run with CADCRAFT_LAB=1 (without it the file says it is skipped), as root (a session minted by `sudo -u www-data php tools/cadcraft-test/admin.php session` for the test admin
  * cctest+cadcraft@projectz.xyz). Uses the cached Playwright Chromium. Fails on any console error. No map server is asked
  * for anything: the internet switch stays off.
  *   MAPLAYERS: EPSG:32614 with drawing 0,0 at E 500 000, N 3 300 000, turned 30°, and an XYZ layer → kept in the drawing
@@ -25,6 +25,13 @@ const args = process.argv.slice(2);
 const si = args.indexOf('--shots');
 const SHOTS = si >= 0 ? args[si + 1] : null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+
+// It drives the lab of a getcadcraft.com checkout served on this machine, with a session minted by its admin tool as www-data:
+// a clone of this app has neither. Run it there with CADCRAFT_LAB=1.
+if (!process.env.CADCRAFT_LAB) {
+  console.log('  (skipped: needs the getcadcraft.com lab on this machine and a session from tools/cadcraft-test/admin.php; set CADCRAFT_LAB=1 to run it)');
+  process.exit(0);
+}
 
 let pass = 0, fail = 0;
 const ok = (c, m, extra = '') => { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m + (extra ? ' — ' + extra : '')); } };
