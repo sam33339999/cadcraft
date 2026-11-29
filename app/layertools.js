@@ -519,10 +519,11 @@ async function layerLine(c, opt) {
     });
     done(result || 0);
   };
-  const options = () => [opt('?', '?'), opt('M', 'Make'), opt('S', 'Set'), opt('N', 'New'), opt('R', 'Rename'), opt('ON', 'ON'), opt('OFF', 'OFF'),
+  // not `options`: make-option-catalog.mjs reads a helper at this depth as a function of its own, and every command here that says `options:` would get these
+  const layerLineOptions = () => [opt('?', '?'), opt('M', 'Make'), opt('S', 'Set'), opt('N', 'New'), opt('R', 'Rename'), opt('ON', 'ON'), opt('OFF', 'OFF'),
     opt('C', 'Color'), opt('L', 'Ltype'), opt('LW', 'LWeight'), opt('P', 'Plot'), opt('F', 'Freeze'), opt('T', 'Thaw'), opt('LO', 'LOck'), opt('U', 'Unlock')];
   for (;;) {
-    const k = await c.keyword(t('cmd.layerline.option'), { options: options() });
+    const k = await c.keyword(t('cmd.layerline.option'), { options: layerLineOptions() });
     const o = k?.option ?? k;
     if (!o) return;
     if (o === '?') {

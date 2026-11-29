@@ -228,6 +228,8 @@ export default {"format":"cadcraft-option-catalog","version":1,"commands": {
 "L":["Left","List","Length"],
 "LA":["LAyer"],
 "LI":["LInear"],
+"LO":["LOck"],
+"LW":["LWeight"],
 "M":["Multiple","Metres","Middle"],
 "MC":["MC"],
 "MM":["mm"],
