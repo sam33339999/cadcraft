@@ -5,6 +5,7 @@
  *
  *   node devshell/serve.mjs [--port 8000] [--host 127.0.0.1] [--offline]
  *   → open http://127.0.0.1:8000/   (?lang=es-MX or ?lang=en-XA for the pseudo-locale; ?space=model for dark)
+ *     The language is picked as on the site: the cc_lang cookie (Settings › Global › Language) first, then ?lang=.
  *
  * The page: `php devshell/render.php` on every load when PHP is installed (edits to ui.inc show at once), else the
  * pre-rendered devshell/index.html. URLs mirror the site so the build runs unchanged:
@@ -81,11 +82,26 @@ async function fetchVendor(v, file) {
   return true;
 }
 
-function renderPage(query) {
+const LOCALE_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$/;
+
+/** What render.php needs to pick the language as the site does: the cc_lang cookie (the choice Settings › Global
+ *  writes) as CC_LANG_COOKIE, ?lang= as CC_LANG. PHP run from the command line has no $_COOKIE of its own. */
+export function langEnv(query, cookieHeader) {
+  const env = {};
+  const lang = query.get('lang');
+  if (lang && LOCALE_RE.test(lang)) env.CC_LANG = lang;
+  const m = /(?:^|;\s*)cc_lang=([^;]*)/.exec(cookieHeader || '');
+  let pick = '';
+  if (m) try { pick = decodeURIComponent(m[1].trim()); } catch { pick = ''; }
+  if (LOCALE_RE.test(pick)) env.CC_LANG_COOKIE = pick;
+  return env;
+}
+
+function renderPage(query, cookieHeader) {
   return new Promise((resolve) => {
     const env = { ...process.env };
-    const lang = query.get('lang');
-    if (lang && /^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$/.test(lang)) env.CC_LANG = lang;
+    delete env.CC_LANG; delete env.CC_LANG_COOKIE;
+    Object.assign(env, langEnv(query, cookieHeader));
     execFile('php', [path.join(HERE, 'render.php')], { env, maxBuffer: 64 << 20 }, (err, stdout, stderr) => {
       if (err && err.code === 'ENOENT') return resolve(null);                // no PHP: use the pre-rendered page
       if (err) return resolve({ error: (stderr || err.message).toString() });
@@ -108,7 +124,7 @@ export function start(opts = {}) {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, head); return res.end(); }
     if (u.pathname === '/' || u.pathname === '/index.html' || u.pathname === `/lab/${SLUG}`) {
-      const r = await renderPage(u.searchParams);
+      const r = await renderPage(u.searchParams, req.headers.cookie);
       if (r && r.error) {
         res.writeHead(500, { ...head, 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('render.php failed:\n' + r.error);

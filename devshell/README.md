@@ -9,7 +9,8 @@ node devshell/serve.mjs            # Node 20.19 or newer; no packages to install
 
 - `?space=model` / `?space=paper` — dark or light theme.
 - `?lang=es-MX` — another language (when the app has `app/lang/es-MX.json`); `?lang=en-XA` shows every translated
-  string accented and 40% longer, so text that skipped the language files stands out.
+  string accented and 40% longer, so text that skipped the language files stands out. As on the site, the language
+  picked in Settings › Global (the `cc_lang` cookie) comes first: set it back to Automatic for `?lang=` to count.
 - `--port 8080`, `--host 0.0.0.0`, `--offline` (never download libraries).
 
 ## Tests
