@@ -3,12 +3,12 @@
 /**
  * serve.mjs — run this app from a clone, without getcadcraft.com (docs/DEVSHELL.md). Node 20.19+, no packages.
  *
- *   node devshell/serve.mjs [--port 8000] [--host 127.0.0.1] [--offline]
+ *   node devshell/serve.mjs [--port 8000] [--host 127.0.0.1] [--offline]   (--host 0.0.0.0: other machines on the network too)
  *   → open http://127.0.0.1:8000/   (?lang=es-MX or ?lang=en-XA for the pseudo-locale; ?space=model for dark)
  *     The language is picked as on the site: the cc_lang cookie (Settings › Global › Language) first, then ?lang=.
  *
- * The page: `php devshell/render.php` on every load when PHP is installed (edits to ui.inc show at once), else the
- * pre-rendered devshell/index.html. URLs mirror the site so the build runs unchanged:
+ * The page: devshell/render.php on every load (edits to ui.inc show at once), run by PHP when it is installed, else by
+ * devshell/nophp (CC_RENDER=php|node|go picks; docs/nophp.md); the pre-rendered devshell/index.html if none can run. URLs mirror the site so the build runs unchanged:
  *   /assets/apps/<slug>/dev/…        app/
  *   /assets/vendor/<lib>/<ver>/…     devshell/vendor/<lib>/<ver>/ — fetched once from getcadcraft.com by the exact
  *                                    version app.json pins (npm run fetch-vendor does them all up front);
@@ -17,10 +17,12 @@
  * Nothing is cached by the browser (Cache-Control: no-store), so a reload always shows your edits.
  */
 import http from 'node:http';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { phpRunner } from './nophp/runner.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -102,8 +104,10 @@ function renderPage(query, cookieHeader) {
     const env = { ...process.env };
     delete env.CC_LANG; delete env.CC_LANG_COOKIE;
     Object.assign(env, langEnv(query, cookieHeader));
-    execFile('php', [path.join(HERE, 'render.php')], { env, maxBuffer: 64 << 20 }, (err, stdout, stderr) => {
-      if (err && err.code === 'ENOENT') return resolve(null);                // no PHP: use the pre-rendered page
+    const run = phpRunner();
+    if (run.error) return resolve({ error: run.error });
+    execFile(run.cmd, [...run.pre, path.join(HERE, 'render.php')], { env, maxBuffer: 64 << 20 }, (err, stdout, stderr) => {
+      if (err && err.code === 'ENOENT') return resolve(null);                // nothing to run it: use the pre-rendered page
       if (err) return resolve({ error: (stderr || err.message).toString() });
       resolve({ html: stdout });
     });
@@ -152,5 +156,10 @@ export function start(opts = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const o = parseArgs(process.argv.slice(2));
   await start(o);
-  console.log(`${META.app.name} dev shell: http://${o.host}:${o.port}/  (Ctrl+C to stop)`);
+  if (o.host === '0.0.0.0' || o.host === '::' || o.host === '') {
+    // every address: name the ones others can open (0.0.0.0 itself is not an address to browse to)
+    const lan = Object.values(os.networkInterfaces()).flat().filter((a) => a && a.family === 'IPv4' && !a.internal).map((a) => a.address);
+    console.log(`${META.app.name} dev shell, on every address (Ctrl+C to stop):`);
+    for (const h of ['127.0.0.1', ...lan]) console.log(`  http://${h}:${o.port}/`);
+  } else console.log(`${META.app.name} dev shell: http://${o.host}:${o.port}/  (Ctrl+C to stop)`);
 }
