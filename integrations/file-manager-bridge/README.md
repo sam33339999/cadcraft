@@ -30,9 +30,12 @@ CadCraft 讀寫檔案只透過 `app/host.js`。頁面上如果有 `window.cadcra
 
 | 檔案 | 用途 |
 |---|---|
-| `cc-bridge.js` | 橋接腳本，正式整合時要用的就是這個（要依你的 API 修改） |
+| `cc-bridge.js` | 橋接腳本：接**自己寫的**檔案庫（API 格式見檔案開頭，要依你的 API 修改） |
+| `cc-bridge-webdav.js` | 橋接腳本：接**支援 WebDAV 的現成檔案庫**（Nextcloud、ownCloud、Seafile、NAS…），見下方「WebDAV 版」 |
 | `server.mjs` | 範例檔案庫：提供 CadCraft 頁面（自動插入橋接腳本）和檔案 API，存放在一個資料夾裡。沒有登入和權限控管，只是示範 |
-| `test.mjs` | 用 Chrome 跑完整流程的測試 |
+| `proxy.mjs` | 把 CadCraft 頁面和現成檔案庫放在同一個網址底下（插入 `cc-bridge-webdav.js`，其他請求轉給檔案庫） |
+| `nextcloud.mjs` | 用 Docker 起一個測試用 Nextcloud（四個使用者共用 `/projects` 資料夾） |
+| `test.mjs` | 用 Chrome 跑完整流程的測試；加 `--nextcloud` 改對 Nextcloud 跑 |
 
 ## 執行
 
@@ -47,6 +50,71 @@ node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev
 
 自己試用：`node server.mjs <瀏覽器版資料夾> <存放檔案的資料夾>`，再打開
 `http://127.0.0.1:8790/cadcraft/?file=/某個資料夾/某個檔案.dwg`。
+
+## WebDAV 版（`cc-bridge-webdav.js`）
+
+2026-11-30 加入，用 Nextcloud 31（Docker `nextcloud:31-apache`）驗證：`test.mjs` 的 **11 項全部通過**，和範例檔案庫的結果相同。
+
+大部分現成檔案庫都支援 WebDAV，而橋接需要的動作 WebDAV 都有標準做法，所以**不用改檔案庫的程式**：
+
+| 橋接的方法 | WebDAV |
+|---|---|
+| `readFile` | `GET`，記下 `ETag` |
+| `writeFile` | `PUT` 帶 `If-Match`，被別人改過時回 412 |
+| `createFileExclusive` | `PUT` 帶 `If-None-Match: *`，已存在時回 412 |
+| `removeFile` | `DELETE` |
+| `stat`／`listDir` | `PROPFIND`（`Depth: 0`／`1`） |
+| `account.status()` | `PROPFIND` 問 `current-user-principal`（RFC 5397），再取 `displayname` |
+
+設定寫在 `<script>` 的屬性上（以下是 Nextcloud 的值，也是 `proxy.mjs` 的預設）：
+
+```html
+<script src="/bridge/cc-bridge-webdav.js"
+        data-dav="/remote.php/dav/files/{user}"
+        data-principal="/remote.php/dav/"
+        data-csrf="/csrftoken"></script>
+```
+
+- `data-dav`：使用者檔案的 WebDAV 位址；`{user}` 會換成登入者的帳號（從 `data-principal` 問到的）。
+  `?file=/projects/plan.dwg` 的路徑是相對於這裡。
+- `data-csrf`：Nextcloud 用登入 cookie 時，寫入類的請求要帶 `requesttoken`，否則回 401（已實測）。其他產品不需要就不要設。
+- 沒有 principal 的 WebDAV 伺服器：只設 `data-dav` 即可，但鎖定檔就不會寫是誰在編輯。
+
+**CadCraft 和檔案庫一定要在同一個網址底下**（瀏覽器才會帶登入 cookie）。`proxy.mjs` 示範做法：`/cadcraft/` 送 CadCraft 頁面
+並插入橋接腳本，其他請求原封不動轉給 Nextcloud。正式部署用 nginx／Caddy 設定幾行即可；CadCraft 頁面可以用任何方式提供，
+包括 `devshell/nophp` 的 Go 單一執行檔。
+
+### 測試
+
+```sh
+CC_RENDER=go node devshell/edition.mjs        # 打包瀏覽器版（不設 CC_RENDER 也可以）
+cd integrations/file-manager-bridge
+npm install
+node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev --nextcloud
+```
+
+第一次會下載 Nextcloud 映像（約 1 GB）並安裝；之後每次約 20 秒起好。測試結束後 Nextcloud 會繼續執行，
+`node nextcloud.mjs down` 移除。
+
+自己試用：
+
+```sh
+node nextcloud.mjs up
+node proxy.mjs ../../dist/cadcraft-browser-edition-vdev http://127.0.0.1:8080
+```
+
+打開 `http://127.0.0.1:8791/`，用 `alice`／`cc-bridge-pw-2026` 登入 Nextcloud（另有 `bob`、`carol`、`dana`，密碼相同），
+再打開 `http://127.0.0.1:8791/cadcraft/?file=/projects/base-plan.dxf`。換一個瀏覽器（或無痕視窗）用 `bob` 登入開同一個檔，可以看到鎖定提示。
+
+給區網其他電腦開：`node nextcloud.mjs up --lan`（讓 Nextcloud 接受本機的區網位址），再加 `--host 0.0.0.0` 執行 `proxy.mjs`，
+它會列出可連的網址。測試帳號密碼是公開的，測完記得關掉。
+
+### Nextcloud 要注意的事
+
+- **每個開著的圖面每分鐘寫一次鎖定檔**，Nextcloud 會替鎖定檔留版本紀錄（版本功能預設開啟），用久了會多一些版本。
+- 從檔案庫點 DWG 直接用 CadCraft 開，需要另外寫一個 Nextcloud app（在檔案的「開啟方式」加一個項目，指向
+  `/cadcraft/?file=…`）。這次沒有做；目前要自己組網址。
+- 另存到不存在的資料夾會失敗（WebDAV 不會自動建立資料夾）；一般的開檔、存回不受影響。
 
 ## 橋接需要的方法（`window.cadcraftDesktop`，version 1）
 
