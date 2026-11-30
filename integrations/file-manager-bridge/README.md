@@ -33,9 +33,10 @@ CadCraft 讀寫檔案只透過 `app/host.js`。頁面上如果有 `window.cadcra
 | `cc-bridge.js` | 橋接腳本：接**自己寫的**檔案庫（API 格式見檔案開頭，要依你的 API 修改） |
 | `cc-bridge-webdav.js` | 橋接腳本：接**支援 WebDAV 的現成檔案庫**（Nextcloud、ownCloud、Seafile、NAS…），見下方「WebDAV 版」 |
 | `server.mjs` | 範例檔案庫：提供 CadCraft 頁面（自動插入橋接腳本）和檔案 API，存放在一個資料夾裡。沒有登入和權限控管，只是示範 |
-| `proxy.mjs` | 把 CadCraft 頁面和現成檔案庫放在同一個網址底下（插入 `cc-bridge-webdav.js`，其他請求轉給檔案庫） |
+| `proxy.mjs` | 測試用的「前門」：把 CadCraft 頁面（資料夾或 `--edition-url` 的 Go 單一執行檔）和現成檔案庫放在同一個網址底下 |
+| `nginx-example.conf` | 正式部署的前門：同一件事的 nginx 設定（實測過） |
 | `nextcloud.mjs` | 用 Docker 起一個測試用 Nextcloud（四個使用者共用 `/projects` 資料夾） |
-| `test.mjs` | 用 Chrome 跑完整流程的測試；加 `--nextcloud` 改對 Nextcloud 跑 |
+| `test.mjs` | 用 Chrome 跑完整流程的測試；加 `--nextcloud` 改對 Nextcloud 跑，`--edition-url` 改用 Go 單一執行檔 |
 
 ## 執行
 
@@ -53,7 +54,8 @@ node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev
 
 ## WebDAV 版（`cc-bridge-webdav.js`）
 
-2026-11-30 加入，用 Nextcloud 31（Docker `nextcloud:31-apache`）驗證：`test.mjs` 的 **11 項全部通過**，和範例檔案庫的結果相同。
+2026-11-30 加入，用 Nextcloud 31（Docker `nextcloud:31-apache`）驗證：`test.mjs` 的 **11 項全部通過**，和範例檔案庫的結果相同；
+網頁來自資料夾或 Go 單一執行檔都一樣（`make bridge-test`）。
 
 大部分現成檔案庫都支援 WebDAV，而橋接需要的動作 WebDAV 都有標準做法，所以**不用改檔案庫的程式**：
 
@@ -80,34 +82,84 @@ node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev
 - `data-csrf`：Nextcloud 用登入 cookie 時，寫入類的請求要帶 `requesttoken`，否則回 401（已實測）。其他產品不需要就不要設。
 - 沒有 principal 的 WebDAV 伺服器：只設 `data-dav` 即可，但鎖定檔就不會寫是誰在編輯。
 
-**CadCraft 和檔案庫一定要在同一個網址底下**（瀏覽器才會帶登入 cookie）。`proxy.mjs` 示範做法：`/cadcraft/` 送 CadCraft 頁面
-並插入橋接腳本，其他請求原封不動轉給 Nextcloud。正式部署用 nginx／Caddy 設定幾行即可；CadCraft 頁面可以用任何方式提供，
-包括 `devshell/nophp` 的 Go 單一執行檔。
+**CadCraft 和檔案庫一定要在同一個網址底下**（瀏覽器才會帶登入 cookie），所以最前面一定有一個「前門」負責分流，
+橋接腳本也由它插入。Go 單一執行檔和 CadCraft 本身都不用改。
 
-### 測試
+### 架構
 
-```sh
-CC_RENDER=go node devshell/edition.mjs        # 打包瀏覽器版（不設 CC_RENDER 也可以）
-cd integrations/file-manager-bridge
-npm install
-node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev --nextcloud
+```
+瀏覽器
+  │  http://<主機>:8791/              ← 使用者只看到這一個網址
+  ▼
+前門：proxy.mjs（測試用）／nginx（正式，見 nginx-example.conf）
+  │
+  ├─ /cadcraft/…  ──▶ CadCraft 網頁，來源擇一：
+  │                    A. 資料夾       node proxy.mjs ../../dist/cadcraft-browser-edition-vdev …
+  │                    B. Go 單一執行檔 node proxy.mjs --edition-url http://127.0.0.1:8000 …
+  │                   只有 index.html 會被改：在 <head> 插入 cc-bridge-webdav.js；其他檔案原樣轉送
+  │
+  ├─ /bridge/cc-bridge-webdav.js ──▶ 前門自己提供
+  │
+  └─ 其他所有路徑 ──▶ Nextcloud 127.0.0.1:8080，原封不動
+                      /login（登入頁）、/remote.php/dav/…（WebDAV）、/csrftoken
 ```
 
-第一次會下載 Nextcloud 映像（約 1 GB）並安裝；之後每次約 20 秒起好。測試結束後 Nextcloud 會繼續執行，
-`node nextcloud.mjs down` 移除。
+`--edition-url` 的意思是「CadCraft 網頁不從資料夾讀，改向這個伺服器要」。Go 單一執行檔的網頁在 `/`，前門把
+`/cadcraft/x` 轉成 `http://127.0.0.1:8000/x`。index.html 要插入腳本，所以前門向它要**不壓縮**的版本（Go 執行檔會即時解壓）；
+其他 js、wasm 維持 gzip 原樣轉送。
 
-自己試用：
+開一張圖、存檔時發生的事：
+
+```
+1. 在 /login 登入 Nextcloud           → 瀏覽器拿到 :8791 這個網址的登入 cookie
+2. 開 /cadcraft/?file=/projects/a.dxf → 前門向 Go 執行檔要 index.html，插入 <script src="/bridge/cc-bridge-webdav.js" …>
+3. 頁面載入 cc-bridge-webdav.js       → 建立 window.cadcraftDesktop，CadCraft 以為自己在桌面版裡
+4. CadCraft 讀檔                      → GET  /remote.php/dav/files/alice/projects/a.dxf → 前門 → Nextcloud
+5. Ctrl+S                             → PUT（If-Match）同一個網址                      → 前門 → Nextcloud
+```
+
+| 連接埠 | 是什麼 | 誰會連 |
+|---|---|---|
+| 8791 | 前門（`BRIDGE_PORT`） | 使用者；`HOST=0.0.0.0` 時區網也能連 |
+| 8000 | Go 單一執行檔（`PORT`） | 只有前門 |
+| 8080 | Nextcloud | 只有前門（和測試程式） |
+| 8010、8793 | `make bridge-test` 自己用的 Go 執行檔和前門 | 測試程式 |
+
+### 用 make（repo 根目錄）
 
 ```sh
-node nextcloud.mjs up
-node proxy.mjs ../../dist/cadcraft-browser-edition-vdev http://127.0.0.1:8080
+make bridge-run                  # 起 Nextcloud、Go 單一執行檔（沒有就先建）、前門 → http://127.0.0.1:8791/
+make bridge-run HOST=0.0.0.0     # 區網其他電腦也能開（Nextcloud 也會接受本機的區網位址）
+make bridge-test                 # 對「Go 單一執行檔＋Nextcloud」跑 11 項測試（會重設 /projects 的圖面）
+make nextcloud-down              # 刪掉測試用 Nextcloud
 ```
 
 打開 `http://127.0.0.1:8791/`，用 `alice`／`cc-bridge-pw-2026` 登入 Nextcloud（另有 `bob`、`carol`、`dana`，密碼相同），
-再打開 `http://127.0.0.1:8791/cadcraft/?file=/projects/base-plan.dxf`。換一個瀏覽器（或無痕視窗）用 `bob` 登入開同一個檔，可以看到鎖定提示。
+再打開 `http://127.0.0.1:8791/cadcraft/?file=/projects/base-plan.dxf`。換一個瀏覽器（或無痕視窗）用 `bob` 登入開同一個檔，
+可以看到鎖定提示。第一次會下載 Nextcloud 映像（約 1 GB）並安裝；之後約 20 秒起好。測試帳號密碼是公開的，區網開放時測完記得關掉。
 
-給區網其他電腦開：`node nextcloud.mjs up --lan`（讓 Nextcloud 接受本機的區網位址），再加 `--host 0.0.0.0` 執行 `proxy.mjs`，
-它會列出可連的網址。測試帳號密碼是公開的，測完記得關掉。
+### 不用 make
+
+```sh
+cd integrations/file-manager-bridge
+npm install
+node nextcloud.mjs up [--lan] [--reset]                                       # --reset：圖面換回原始內容
+node proxy.mjs ../../dist/cadcraft-browser-edition-vdev http://127.0.0.1:8080  # A. 網頁從資料夾
+node proxy.mjs --edition-url http://127.0.0.1:8000 http://127.0.0.1:8080      # B. 網頁從 Go 單一執行檔（另外先跑它）
+node test.mjs --nextcloud --edition ../../dist/cadcraft-browser-edition-vdev   # 測試 A
+node test.mjs --nextcloud --edition-url http://127.0.0.1:8000                  # 測試 B
+```
+
+`proxy.mjs` 加 `--host 0.0.0.0` 開區網（`nextcloud.mjs up` 要加 `--lan`）。
+
+### 正式部署
+
+前門換成 nginx：`nginx-example.conf` 是實測過的設定（2026-11-30，`nginx:alpine` 在 Go 單一執行檔和 Nextcloud 前面，
+開檔、編輯、存回 Nextcloud 都正常）。重點：
+
+- `location = /cadcraft/` 要 `proxy_set_header Accept-Encoding ""`，`sub_filter` 才改得到 HTML；
+- 轉給 Nextcloud 時用 `Host $http_host`（含連接埠），Nextcloud 的 `trusted_domains` 要有使用者開的網址；
+- 用 HTTPS 時，Nextcloud 要設 `overwriteprotocol`（Nextcloud 的反向代理說明）。
 
 ### Nextcloud 要注意的事
 

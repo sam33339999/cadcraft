@@ -7,6 +7,8 @@
 //
 //   npm install                                   (playwright-core, in this folder only)
 //   node test.mjs --edition <browser edition folder> [--nextcloud] [--chrome /usr/bin/google-chrome] [--port 8790] [--keep]
+//   node test.mjs --nextcloud --edition-url http://127.0.0.1:8000     the edition from a server of it (the Go single
+//                                                                      binary: make server-run), through proxy.mjs
 //
 // The edition folder is what `node devshell/edition.mjs` makes (dist/cadcraft-browser-edition-vdev/). Exit 1 if a check fails.
 import fs from 'node:fs';
@@ -20,9 +22,10 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const REPO = path.resolve(HERE, '../..');
 const EDITION = arg('edition', process.env.CC_EDITION);
 const CHROME = arg('chrome', process.env.CHROME || '/usr/bin/google-chrome');
-const NEXTCLOUD = process.argv.includes('--nextcloud');
+const EDITION_URL = arg('edition-url', '');
+const NEXTCLOUD = process.argv.includes('--nextcloud') || !!EDITION_URL;
 const PORT = arg('port', NEXTCLOUD ? '8791' : '8790');
-if (!EDITION || !fs.existsSync(path.join(EDITION, 'index.html'))) { console.error('test: --edition <folder with the browser edition\'s index.html> is needed (node devshell/edition.mjs makes one)'); process.exit(2); }
+if (!EDITION_URL && (!EDITION || !fs.existsSync(path.join(EDITION, 'index.html')))) { console.error('test: --edition <folder with the browser edition\'s index.html> is needed (node devshell/edition.mjs makes one)'); process.exit(2); }
 
 // the store: two drawings from the repository's fixtures, in a temporary folder behind server.mjs + cc-bridge.js, or
 // (--nextcloud) in a Nextcloud folder shared by everyone, behind proxy.mjs + cc-bridge-webdav.js
@@ -30,9 +33,9 @@ let store, server, STORE;
 const serverLog = [];
 if (NEXTCLOUD) {
   const nc = await import('./nextcloud.mjs');
-  await nc.up({ trusted: [`127.0.0.1:${PORT}`] });
+  await nc.up({ trusted: [`127.0.0.1:${PORT}`], reset: true });
   store = { read: nc.read, write: nc.write, origin: `http://127.0.0.1:${PORT}`, password: nc.PASSWORD };
-  server = spawn(process.execPath, [path.join(HERE, 'proxy.mjs'), EDITION, nc.ORIGIN, PORT], { stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(process.execPath, [path.join(HERE, 'proxy.mjs'), ...(EDITION_URL ? ['--edition-url', EDITION_URL] : [EDITION]), nc.ORIGIN, PORT], { stdio: ['ignore', 'pipe', 'inherit'] });
 } else {
   STORE = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-bridge-store-'));
   fs.mkdirSync(path.join(STORE, 'projects'));
@@ -44,7 +47,7 @@ if (NEXTCLOUD) {
 server.stdout.on('data', (d) => serverLog.push(String(d)));
 const BASE = `http://127.0.0.1:${PORT}/cadcraft/`;
 for (let i = 0; i < 50 && !/ on http:/.test(serverLog.join('')); i++) await new Promise((r) => setTimeout(r, 100));
-console.log(NEXTCLOUD ? 'store: Nextcloud (WebDAV), cc-bridge-webdav.js' : 'store: server.mjs, cc-bridge.js');
+console.log(NEXTCLOUD ? 'store: Nextcloud (WebDAV), cc-bridge-webdav.js; edition: ' + (EDITION_URL || EDITION) : 'store: server.mjs, cc-bridge.js');
 
 const results = [];
 const check = (ok, name, extra = '') => { results.push(ok); console.log((ok ? '  ok   ' : '  FAIL ') + name + (extra ? '  — ' + extra : '')); };

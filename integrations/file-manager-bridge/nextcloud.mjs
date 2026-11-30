@@ -3,6 +3,8 @@
 // upstream CadCraft): four people (Alice, Bob, Carol, Dana) in a group that shares a folder /projects.
 //   node nextcloud.mjs up      start it (the first time: pulls the image, ~1 GB, and installs, ~1 minute)
 //   node nextcloud.mjs up --lan   and accept this computer's network addresses (for proxy.mjs --host 0.0.0.0)
+//   node nextcloud.mjs up --reset put fresh copies of the drawings in /projects (the first time is always fresh)
+//   (--trust host:port, more than once: another address it is opened by, as an nginx in front of it)
 //   node nextcloud.mjs down    remove it and everything in it
 // Then: node proxy.mjs ../../dist/cadcraft-browser-edition-vdev http://127.0.0.1:8080 and open
 // http://127.0.0.1:8791/, sign in as alice / cc-bridge-pw-2026, then http://127.0.0.1:8791/cadcraft/?file=/projects/base-plan.dxf
@@ -28,8 +30,8 @@ export const dav = (p, init = {}) => fetch(`${ORIGIN}/remote.php/dav/files/admin
 export async function read(p) { const r = await dav(p); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; }
 export async function write(p, buf) { const r = await dav(p, { method: 'PUT', body: buf }); if (!r.ok) throw new Error(`PUT ${p}: ${r.status}`); }
 
-/** Start (or reuse) the container, set up the people and /projects, put fresh copies of the fixtures in it. */
-export async function up({ trusted = ['127.0.0.1:8791'] } = {}) {
+/** Start (or reuse) the container, set up the people and /projects; fresh copies of the fixtures in it the first time or with reset. */
+export async function up({ trusted = ['127.0.0.1:8791'], reset = false } = {}) {
   if (docker('inspect', NAME).status !== 0) {
     console.log(`nextcloud: starting ${IMAGE} as ${NAME} on ${ORIGIN} (first time: pull + install, a minute or more)`);
     const r = docker('run', '-d', '--name', NAME, '-p', `127.0.0.1:${PORT}:80`, '-e', 'SQLITE_DATABASE=nextcloud',
@@ -51,12 +53,14 @@ export async function up({ trusted = ['127.0.0.1:8791'] } = {}) {
     occ(['user:add', '--password-from-env', `--display-name=${name}`, '--group=team', id], { OC_PASS: PASSWORD });
   }
   if ((await dav('/projects', { method: 'PROPFIND', headers: { Depth: '0' } })).status === 404) {
+    reset = true;
     await dav('/projects', { method: 'MKCOL' });
     const r = await fetch(`${ORIGIN}/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json`, { method: 'POST',
       headers: { Authorization: auth, 'OCS-APIRequest': 'true', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ path: '/projects', shareType: '1', shareWith: 'team', permissions: '31' }) });
     if (!r.ok) throw new Error('share /projects: ' + r.status + ' ' + await r.text());
   }
+  if (!reset) return;
   // fresh drawings, no locks left from an earlier run
   const list = await dav('/projects', { method: 'PROPFIND', headers: { Depth: '1' } });
   for (const m of (await list.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g)) {
@@ -71,7 +75,8 @@ export function down() { docker('rm', '-f', '-v', NAME); }
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const cmd = process.argv[2];
   const lan = process.argv.includes('--lan') ? Object.values((await import('node:os')).networkInterfaces()).flat().filter((a) => a.family === 'IPv4' && !a.internal).map((a) => `${a.address}:8791`) : [];
-  if (cmd === 'up') { await up({ trusted: ['127.0.0.1:8791', ...lan] }); console.log(`nextcloud: ready on ${ORIGIN}  people: ${Object.keys(PEOPLE).join(', ')} / ${PASSWORD}`); }
+  const more = process.argv.flatMap((a, i, all) => (all[i - 1] === '--trust' ? [a] : []));
+  if (cmd === 'up') { await up({ trusted: ['127.0.0.1:8791', ...lan, ...more], reset: process.argv.includes('--reset') }); console.log(`nextcloud: ready on ${ORIGIN}  people: ${Object.keys(PEOPLE).join(', ')} / ${PASSWORD}`); }
   else if (cmd === 'down') { down(); console.log('nextcloud: removed'); }
   else { console.error('node nextcloud.mjs up|down'); process.exit(2); }
 }
