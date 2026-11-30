@@ -7,7 +7,8 @@
  *   php devshell/render.php                    print the page (serve.mjs runs this on every load when php exists)
  *   php devshell/render.php --out index.html   write it (pack.php ships a pre-rendered devshell/index.html, so a
  *                                              clone without PHP still runs; re-render after editing ui.inc)
- *   … --lang es-MX                             choose the language (default: English; ?lang= when serve.mjs runs it)
+ *   … --lang es-MX                             choose the language (default: English; when serve.mjs runs it, the
+ *                                              cc_lang cookie, then ?lang=, as on the site)
  *   … --edition <version>                      the browser edition's page instead (pack.php --edition browser, 0.4
  *                                              part 2 D.1): every URL relative (the edition mirrors the site's
  *                                              assets/… layout and runs from any folder), no version menu, the
@@ -23,7 +24,9 @@ declare(strict_types=1);
 
 $args = array_slice($argv ?? [], 1);
 $out = null;
-$lang = getenv('CC_LANG') ?: null;
+$lang = null;                                 // --lang: this language, whatever the request says
+$langQuery = getenv('CC_LANG') ?: null;       // ?lang= (serve.mjs)
+$langCookie = getenv('CC_LANG_COOKIE') ?: null; // the cc_lang cookie, the choice in Settings › Global (serve.mjs)
 $edition = null;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--out') $out = $args[++$i] ?? null;
@@ -65,7 +68,17 @@ $__build = [
     'url' => $R . 'assets/apps/' . $app['slug'] . '/' . $__ver . '/', 'is_dev' => $__ver === 'dev', 'is_current' => $edition !== null, 'current' => $edition,
     'manifest' => $__manifest, 'release' => null,
 ];
-Lang::use($__build, $lang !== null && Lang::validLocale($lang) ? $lang : 'en');
+if ($edition !== null || $lang !== null) {
+    // The browser edition is rendered once, in English (app-lang-boot.js picks the language in the browser)
+    $lang ??= $langQuery;
+    Lang::use($__build, $lang !== null && Lang::validLocale($lang) ? $lang : 'en');
+} else {
+    // The dev shell: as on the site, the cookie first, then ?lang= (Lang::negotiate). The command line has no
+    // $_COOKIE or $_GET, so serve.mjs hands them over; the settings dialog reads the same $_COOKIE for its pick.
+    if ($langCookie !== null && Lang::validLocale($langCookie)) $_COOKIE[Lang::COOKIE] = $langCookie;
+    if ($langQuery !== null && Lang::validLocale($langQuery)) $_GET['lang'] = $langQuery;
+    Lang::use($__build);
+}
 if ($edition !== null) Lang::record();   // app-lang-boot.js swaps the English by the key that printed it (#cc-lang-printed)
 
 $imports = [];
