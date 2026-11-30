@@ -1,0 +1,12 @@
+{
+    "name": "cadcraft-file-manager-bridge",
+    "private": true,
+    "description": "Proof of concept: CadCraft's browser edition opening and saving files in a file manager (not part of upstream CadCraft)",
+    "type": "module",
+    "scripts": {
+        "test": "node test.mjs"
+    },
+    "devDependencies": {
+        "playwright-core": "1.65.1"
+    }
+}
