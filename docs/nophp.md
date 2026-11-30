@@ -66,6 +66,8 @@ PHP 8.3 的警告文字是 `Trying to access array offset on null`，以及 `$a 
 
 ## 3. 怎麼測
 
+日常使用（三種產物的差別、各種情境該下哪個指令、注意事項）見 [devshell/nophp/README.md](../devshell/nophp/README.md)。
+
 最簡單是用 repo 根目錄的 `Makefile`：`make` 列出全部指令（`make node-serve`、`make go-serve`、`make go-edition`、
 `make server-run`、`make compare`…）。`HOST=0.0.0.0` 讓區網其他電腦也能開（伺服器會列出本機可連的位址），
 例如 `make node-serve HOST=0.0.0.0`、`make server-run HOST=0.0.0.0 PORT=8080`。下面是它背後的指令：

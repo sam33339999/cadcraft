@@ -68,7 +68,9 @@ go-generate: ## 把 PHP 範本轉成 Go（改了 .inc 之後要跑）→ devshel
 
 go-build: go-generate ## 轉換並編譯 → .cc-nophp/bin/nophp
 	cd $(GO_DIR) && go build -o $(CURDIR)/$(NOPHP) ./cmd/nophp
-	@echo "→ $(NOPHP)"
+	@echo "→ $(NOPHP)：取代 php 指令的程式（不是伺服器），給它 PHP 檔就印出 HTML："
+	@echo "    $(NOPHP) devshell/render.php [--lang ja] [--edition $(VERSION)] > page.html"
+	@echo "  要用瀏覽器開：make go-serve（開發伺服器）或 make server-run（單一執行檔）"
 
 go-serve: go-build ## 開發伺服器（Go 版產生頁面）
 	$(GO_ENV) $(NODE) devshell/serve.mjs --host $(HOST) --port $(PORT)
