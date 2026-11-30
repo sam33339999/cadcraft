@@ -134,9 +134,11 @@ if (!class_exists('AppBuilds')) {
         public const PROPGRID_SCRIPT = '/assets/js/app-propgrid.js';
         public const PROPGRID_CSS = '/assets/css/app-propgrid.css';
         public static function propgrid(array $build): bool { return ($build['manifest']['propgrid'] ?? false) === true; }
-        /** Hardware specs from the six apps without lib/compute (0.7 HW.2), as the site's AppBuilds::hardware. */
+        /** Hardware specs from the six apps without lib/compute (0.7 HW.2). The site's AppBuilds::hardware follows manifest "hardware";
+         *  here it is always false: a page this repo renders (dev shell, browser edition) never runs the probe nor sends the report
+         *  (assets/js/compute/report.js POSTs to getcadcraft.com/api/v1/hardware; the dev shell sent it, an edition skipped it). */
         public const HARDWARE_SCRIPT = '/assets/js/app-hardware.js';
-        public static function hardware(array $build): bool { return ($build['manifest']['hardware'] ?? false) === true; }
+        public static function hardware(array $build): bool { return false; }
         /** FX.43: Problems and the node editor, as the site's AppBuilds::problems / nodes (manifest keys; the site's page prints the Problems tag, the adapter imports the node editor on first use). */
         public const PROBLEMS_SCRIPT = '/assets/js/app-problems.js';
         public const PROBLEMS_MODULES = ['/assets/js/problems.js', '/assets/js/problems-pdf.js', '/assets/js/app-problems.js', '/assets/js/app-workspace-popout.js', '/assets/js/app-windows.js'];

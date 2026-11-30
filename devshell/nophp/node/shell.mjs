@@ -13,7 +13,7 @@ import {
 } from './rt.mjs';
 
 export const PORTED = {
-  'stubs.php': '1e6de6069d832910dd7f0d1b7aa76de8c8ce329f50928d5a0764fee5bd9d0cbf',
+  'stubs.php': 'e360e08c29ec5ecdb428c2159bacd092bb4ab1d6e15557525d5a49ed84c9f7f5',
   'Lang.php': '159595f3e7d57773b1161fdabb3d53f56e019e731dcd07648cc6a267a4550a8b',
 };
 function pin(file) {
@@ -132,7 +132,7 @@ export function loadStubs(file) {
         return toBool(get(b, 'is_dev')) || (/^\d{1,3}\.\d{1,3}(\.\d{1,3})?(?=\n?$)/.test(v) && versionCompare(v, '0.5', '>='));
       },
       propgrid: (b) => flag(b, 'propgrid'),
-      hardware: (b) => flag(b, 'hardware'),
+      hardware: () => false,   // stubs.php: a page this repo renders never runs the hardware probe nor sends its report
       problems: (b) => flag(b, 'problems'),
       nodes: (b) => flag(b, 'nodes'),
       devices: (b) => flag(b, 'devices'),

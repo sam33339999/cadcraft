@@ -23,7 +23,7 @@ import (
 )
 
 var Ported = map[string]string{
-	"stubs.php": "1e6de6069d832910dd7f0d1b7aa76de8c8ce329f50928d5a0764fee5bd9d0cbf",
+	"stubs.php": "e360e08c29ec5ecdb428c2159bacd092bb4ab1d6e15557525d5a49ed84c9f7f5",
 	"Lang.php":  "159595f3e7d57773b1161fdabb3d53f56e019e731dcd07648cc6a267a4550a8b",
 }
 
@@ -71,11 +71,13 @@ func intersect(a, b *Array) *Array {
 }
 func listOf(ss ...string) *Array { return List(strs(ss)...) }
 
-func fn0(f func() Value) Fn                       { return func(a []Value) Value { return f() } }
-func fn1(f func(Value) Value) Fn                  { return func(a []Value) Value { return f(arg(a, 0, nil)) } }
-func fn2(f func(Value, Value) Value) Fn           { return func(a []Value) Value { return f(arg(a, 0, nil), arg(a, 1, nil)) } }
-func pregOK(re, s string) bool                     { return PCRE(re).MatchString(s) }
-func fileText(p string) (string, bool)             { b, err := os.ReadFile(p); return string(b), err == nil }
+func fn0(f func() Value) Fn      { return func(a []Value) Value { return f() } }
+func fn1(f func(Value) Value) Fn { return func(a []Value) Value { return f(arg(a, 0, nil)) } }
+func fn2(f func(Value, Value) Value) Fn {
+	return func(a []Value) Value { return f(arg(a, 0, nil), arg(a, 1, nil)) }
+}
+func pregOK(re, s string) bool         { return PCRE(re).MatchString(s) }
+func fileText(p string) (string, bool) { b, err := os.ReadFile(p); return string(b), err == nil }
 
 // ------------------------------------------------------------------ stubs.php
 
@@ -180,13 +182,13 @@ func loadStubs(file string) {
 		"PROBLEMS_SCRIPT":  "/assets/js/app-problems.js",
 		"PROBLEMS_MODULES": listOf("/assets/js/problems.js", "/assets/js/problems-pdf.js", "/assets/js/app-problems.js", "/assets/js/app-workspace-popout.js", "/assets/js/app-windows.js"),
 		"PROBLEMS_CSS":     "/assets/css/app-problems.css", "NODES_SCRIPT": "/assets/js/app-nodes.js", "NODES_CSS": "/assets/css/app-nodes.css",
-		"DEVICES_SCRIPT": "/assets/js/app-devices-ui.js",
-		"EXTRA_KEYS":     listOf("calc", "reasons", "totals", "lessons", "ai-suggest", "ai-activity", "ai-ask", "access", "fields", "engines", "docinfo"),
-		"EXTRA_CSS":      "/assets/css/app-tools.css",
-		"WORKSPACE_BUILTINS": listOf("docked", "toolbox", "autorev", "duncan", "vector", "sketch", "rhino", "pro-cad1", "pro-cad2", "pro-cad3", "pro-cad4", "drafting"),
-		"WORKSPACE_MODULES": listOf("/assets/js/app-workspace.js", "/assets/js/app-workspace-format.js", "/assets/js/app-workspace-popout.js", "/assets/js/app-windows.js", "/assets/js/app-workspace-input.js", "/assets/js/app-workspace-extras.js", "/assets/js/app-workspace-icons.js", "/assets/js/app-workspace-vector.js", "/assets/js/app-workspace-arrange.js", "/assets/js/app-state.js", "/assets/js/app-workspace-blocks.js", "/assets/js/app-workspace-overflow.js", "/assets/js/app-workspace-tools.js", "/assets/js/app-workspace-edit.js", "/assets/js/app-cmdline.js", "/assets/js/i18n.js"),
+		"DEVICES_SCRIPT":          "/assets/js/app-devices-ui.js",
+		"EXTRA_KEYS":              listOf("calc", "reasons", "totals", "lessons", "ai-suggest", "ai-activity", "ai-ask", "access", "fields", "engines", "docinfo"),
+		"EXTRA_CSS":               "/assets/css/app-tools.css",
+		"WORKSPACE_BUILTINS":      listOf("docked", "toolbox", "autorev", "duncan", "vector", "sketch", "rhino", "pro-cad1", "pro-cad2", "pro-cad3", "pro-cad4", "drafting"),
+		"WORKSPACE_MODULES":       listOf("/assets/js/app-workspace.js", "/assets/js/app-workspace-format.js", "/assets/js/app-workspace-popout.js", "/assets/js/app-windows.js", "/assets/js/app-workspace-input.js", "/assets/js/app-workspace-extras.js", "/assets/js/app-workspace-icons.js", "/assets/js/app-workspace-vector.js", "/assets/js/app-workspace-arrange.js", "/assets/js/app-state.js", "/assets/js/app-workspace-blocks.js", "/assets/js/app-workspace-overflow.js", "/assets/js/app-workspace-tools.js", "/assets/js/app-workspace-edit.js", "/assets/js/app-cmdline.js", "/assets/js/i18n.js"),
 		"WORKSPACE_BLOCK_MODULES": listOf("/assets/js/app-dock.js", "/assets/js/app-block-core.js", "/assets/js/app-block-index.js", "/assets/js/app-block-titlebar.js", "/assets/js/app-block-craft.js", "/assets/js/app-block-commandline.js", "/assets/js/app-block-viewoverlays.js", "/assets/js/app-block-ribbonx.js", "/assets/js/app-block-statusx.js", "/assets/js/app-block-modeltabs.js", "/assets/js/app-block-tone.js", "/assets/js/app-block-theme.js", "/assets/js/app-block-density.js", "/assets/js/app-block-labels.js", "/assets/js/app-block-menuset-drafting.js"),
-		"WORKSPACE_BLOCK_CSS": listOf("/assets/css/app-block.css", "/assets/css/app-dock.css"),
+		"WORKSPACE_BLOCK_CSS":     listOf("/assets/css/app-block.css", "/assets/css/app-dock.css"),
 	}
 	man := func(b Value) Value { return get(b, "manifest") }
 	flag := func(k string) Fn {
@@ -243,7 +245,9 @@ func loadStubs(file string) {
 			v := ToStr(getOr(b, "version", ""))
 			return ToBool(get(b, "is_dev")) || (pregOK(`/^\d{1,3}\.\d{1,3}(\.\d{1,3})?$/`, v) && VersionCompare(v, "0.5", ">=") == true)
 		}),
-		"propgrid": flag("propgrid"), "hardware": flag("hardware"), "problems": flag("problems"), "nodes": flag("nodes"), "devices": flag("devices"),
+		"propgrid": flag("propgrid"),
+		"hardware": fn1(func(Value) Value { return false }), // stubs.php: a page this repo renders never runs the hardware probe nor sends its report
+		"problems": flag("problems"), "nodes": flag("nodes"), "devices": flag("devices"),
 		"extras": fn1(func(b Value) Value {
 			r := NewArray()
 			for _, k := range C["EXTRA_KEYS"].(*Array).vals {

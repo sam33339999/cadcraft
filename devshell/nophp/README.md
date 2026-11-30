@@ -81,7 +81,21 @@ C 的首頁其實就是 A 加上 `--edition 0.12` 產生，再由 `edition.mjs` 
 - **遇到不支援的 PHP 語法或函式**：會停下來並印出檔名與行號，需要補轉換器或 runtime。
 - 產物都不會進 git：`.cc-nophp/`（Go 執行檔、render 輸出、PHP 對照組）與 `dist/`。`make clean` 刪掉執行檔與 render 輸出。
 
-## 7. 單一執行檔的選項
+## 7. 對外連線（2026-11-30 檢查）
+
+用 headless Chrome 開頁面 45 秒、記錄每個請求：開發伺服器（Node 版、Go 版）與單一執行檔都是 **0 個對外請求**。
+
+- **硬體規格回報已關掉**：`devshell/stubs.php` 的 `AppBuilds::hardware()` 一律回答 false，這個 repo 產生的頁面
+  （開發版、瀏覽器版）都不載入 `app-hardware.js`，不偵測、也不送 `POST https://getcadcraft.com/api/v1/hardware`。
+  （之前開發伺服器每月會送一次匿名的 GPU／CPU／螢幕資訊；瀏覽器版本來就不送。）
+- **只有自己開啟的功能才會連外**：地圖圖層（你輸入的圖磚網址）、即時協作（WebSocket）、LIMS／historian 伺服器、
+  WaterWorks 即時資料、regs 外掛「安裝地區法規」（getcadcraft.com 的 Library）。沒有開就不會連。
+- **工具會下載、不會上傳**：`fetch-vendor.mjs`／`serve.mjs` 從 getcadcraft.com 下載固定版本的第三方函式庫
+  （`serve.mjs --offline` 不下載）；`npm test` 會 `npm install`／`pip install` 測試用套件（`--offline` 略過）；
+  Go 版編譯時從 proxy.golang.org 下載 `golang.org/x/text`；`compare-ref` 用 Docker 拉 `php:8.3-cli`。
+- AI 功能在這個 repo 裡沒有任何模型供應商的位址：模型來自 Studio 或另外安裝的 own-ai-key 外掛。
+
+## 8. 單一執行檔的選項
 
 ```sh
 ./dist/cadcraft-edition-v0.12.0-linux-amd64                       # http://127.0.0.1:8000/
