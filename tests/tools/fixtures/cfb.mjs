@@ -1,4 +1,25 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * ┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+ * │ NOT UPSTREAM'S FILE. A STAND-IN WRITTEN FOR THIS FORK, FROM GUESSWORK.                                       │
+ * │                                                                                                              │
+ * │ Upstream's tests import tools/fixtures/cfb.mjs (bin/test-cadcraft-ole-images.mjs, bin/test-cadcraft.mjs,     │
+ * │ cadcraft-test/make-ole-dxf.mjs), but upstream never published that file: it is only in getcadcraft.com's own │
+ * │ checkout. This one was written on 2026-11-30 so the tests run in a clone. It is NOT a copy of the original.  │
+ * │                                                                                                              │
+ * │ - Its interface is inferred from how the tests call it: writeCfb([{ path, data }, …]) → bytes. The original  │
+ * │   may take other arguments or options that no test here shows.                                               │
+ * │ - Its layout (sector order, the shape of the directory tree, how storages are named in a path) is this       │
+ * │   file's own choice, made from Microsoft's MS-CFB specification. The original's output may differ byte for   │
+ * │   byte, so a fixture made with this file (make-ole-dxf.mjs → fixtures/dwg/ole-frame.dxf) may not match the   │
+ * │   one upstream made.                                                                                         │
+ * │ - What was checked: compound files it writes (8 cases: small, exactly 4096 bytes, 200 KB, 3 MB, 40 streams,  │
+ * │   nested storages, an empty stream) read back byte for byte with Python's olefile in strict mode and with    │
+ * │   app/ole.js readCfb. That shows it writes valid compound files, not that it behaves like the original.      │
+ * │                                                                                                              │
+ * │ If upstream ever publishes tools/fixtures/cfb.mjs, use theirs and delete this one.                           │
+ * └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ */
 /**
  * cfb.mjs — writes an OLE2 compound file (MS-CFB, version 3: 512-byte sectors, 64-byte mini sectors) for the tests:
  * OLE objects in drawings carry one, and app/ole.js reads it.
