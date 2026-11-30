@@ -11,7 +11,8 @@
  *   → <out>/<slug>-browser-edition-v<x.y.z>/          (default out: dist/; --version defaults to dev)
  *   → <out>/<slug>-browser-edition-v<x.y.z>.zip + <out>/SHA256SUMS with --zip
  *
- * Needs Node 20.19+ and PHP 8.1+ (the page is rendered by devshell/render.php --edition). Missing libraries are fetched
+ * Needs Node 20.19+; the page is rendered by devshell/render.php --edition, run by PHP 8.1+ when it is installed, else by
+ * devshell/nophp (CC_RENDER=php|node|go picks; docs/nophp.md). Missing libraries are fetched
  * first, as `npm run fetch-vendor` does; --offline never downloads. The zip has one top folder, files in sorted order
  * and every date set to the build's date (app/release.json, else SOURCE_DATE_EPOCH, else now), so the same folder gives
  * the same bytes.
@@ -24,6 +25,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fetchVendor } from './fetch-vendor.mjs';
+import { phpRunner } from './nophp/runner.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.dirname(HERE);
@@ -51,8 +53,9 @@ const semver = /^\d+\.\d+$/.test(label) ? label + '.0' : label;
 const top = `${slug}-browser-edition-v${semver}`;
 const outDir = path.resolve(opt('--out') || path.join(REPO, 'dist'));
 const ed = path.join(outDir, top);
-const php = process.env.PHP_BIN || 'php';
-if (spawnSync(php, ['-r', 'exit(PHP_VERSION_ID >= 80100 ? 0 : 1);']).status !== 0) die('PHP 8.1 or newer is needed to render the page (set PHP_BIN if it is not on the PATH)');
+const run = phpRunner();
+if (run.error) die(run.error);
+if (run.name === 'php' && spawnSync(run.cmd, ['-r', 'exit(PHP_VERSION_ID >= 80100 ? 0 : 1);']).status !== 0) die('PHP 8.1 or newer is needed to render the page (set PHP_BIN if it is not on the PATH, or CC_RENDER=node / go to render without PHP)');
 
 /** Copy a tree; skip(p) leaves a file or folder out (p is the source path). '.DS_Store' and '*.tmp' are never copied. */
 function copyTree(from, to, skip = null) {
@@ -235,7 +238,7 @@ try {
     shell: Object.fromEntries(Object.entries(kit.shell).map(([k, s]) => [k, s.version])),
     origin: kit.site, packed: { at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), build: label },
   }, null, 4));
-  const r = spawnSync(php, [path.join(stage, 'devshell/render.php'), '--edition', label, '--out', path.join(ed, 'index.html')], { encoding: 'utf8' });
+  const r = spawnSync(run.cmd, [...run.pre, path.join(stage, 'devshell/render.php'), '--edition', label, '--out', path.join(ed, 'index.html')], { encoding: 'utf8' });
   if (r.status !== 0) die('render --edition failed:\n' + r.stdout + r.stderr);
 } finally { fs.rmSync(stage, { recursive: true, force: true }); }
 {

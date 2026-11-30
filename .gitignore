@@ -1,3 +1,6 @@
 .cc-test/
 node_modules/
 dist/
+.cc-nophp/
+devshell/nophp/go/cmd/edition-server/site/*
+!devshell/nophp/go/cmd/edition-server/site/README.txt

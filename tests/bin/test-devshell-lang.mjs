@@ -4,16 +4,16 @@
  * test-devshell-lang.mjs — the dev shell keeps the language picked in Settings › Global.
  *   serve.mjs langEnv   the cc_lang cookie and ?lang= reach render.php (CC_LANG_COOKIE, CC_LANG); anything else is dropped
  *   serve.mjs + render.php   the page comes in the cookie's language, the cookie wins over ?lang= (as on the site), and the
- *                       settings dialog shows the choice selected. Needs PHP; without it the page is pre-rendered English
+ *                       settings dialog shows the choice selected. Rendered by PHP or, without it, devshell/nophp (CC_RENDER)
  *                       and those checks say they were skipped.
  * Usage: node bin/test-devshell-lang.mjs   (from tests/ or the .cc-test mirror: the clone is two folders up either way)
  */
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { langEnv, start } = await import(pathToFileURL(path.join(REPO, 'devshell/serve.mjs')).href);
+const { phpRunner } = await import(pathToFileURL(path.join(REPO, 'devshell/nophp/runner.mjs')).href);
 
 let failed = 0, passed = 0;
 function check(name, ok, detail = '') {
@@ -33,10 +33,11 @@ check('bad escape dropped', same(langEnv(q(''), 'cc_lang=%E0%A4%A'), {}));
 check('other cookie name ignored', same(langEnv(q(''), 'xcc_lang=fr'), {}));
 
 // 2. The page, through serve.mjs and render.php
-const php = spawnSync('php', ['-v']);
-if (php.error || php.status !== 0) {
-  console.log('  (PHP is not installed: the page checks are skipped)');
+const run = phpRunner();
+if (run.error) {
+  console.log('  (' + run.error + ': the page checks are skipped)');
 } else {
+  console.log('  (render.php run by ' + run.name + ')');
   const server = await start({ port: 0, host: '127.0.0.1', offline: true });
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const page = async (qs, cookie) => (await fetch(base + qs, { headers: cookie ? { cookie } : {} })).text();
