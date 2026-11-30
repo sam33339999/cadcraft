@@ -152,11 +152,13 @@ if (want('gis')) {
   const none = await G.readGisFiles([{ name: 'notes.txt', data: enc.encode('x') }]);
   ok(!none.sources.length && none.notes.length === 1, 'nothing usable is said');
 
-  // the shared reader: ONE copy
+  // the shared reader: ONE copy (CivilCraft's copy is checked where CivilCraft is; a clone of this app alone does not have it)
+  const CIVIL = path.join(ROOT, 'public_html/assets/apps/civilcraft/dev');
+  if (!fs.existsSync(CIVIL)) console.log('  (skipped: civilcraft\'s copies of the GIS reader — public_html/assets/apps/civilcraft is not here)');
   for (const f of ['shapefile.js', 'dbf.js', 'geojson.js', 'gis-geom.js']) {
     const lib = fs.readFileSync(path.join(ROOT, 'lib/gis-read', f));
     ok(Buffer.compare(lib, fs.readFileSync(path.join(APP, f))) === 0, 'cadcraft ' + f + ' is the lib copy');
-    ok(Buffer.compare(lib, fs.readFileSync(path.join(ROOT, 'public_html/assets/apps/civilcraft/dev', f))) === 0, 'civilcraft ' + f + ' is the lib copy');
+    if (fs.existsSync(CIVIL)) ok(Buffer.compare(lib, fs.readFileSync(path.join(CIVIL, f))) === 0, 'civilcraft ' + f + ' is the lib copy');
   }
 }
 

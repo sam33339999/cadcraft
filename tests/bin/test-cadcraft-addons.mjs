@@ -52,7 +52,10 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 if (!VERBOSE) { console.warn = () => {}; }
 const errors = [];
 const realError = console.error;
-console.error = (...a) => { errors.push(a.map(String).join(' ')); if (VERBOSE) realError(...a); };
+// Node's own experimental-feature notices are not the app's errors (Node 25+ prints one when anything looks at the
+// localStorage global without --localstorage-file); everything else still counts
+const nodeNotice = (s) => /^\(node:\d+\) ExperimentalWarning: /.test(s);
+console.error = (...a) => { const s = a.map(String).join(' '); if (!nodeNotice(s)) errors.push(s); if (VERBOSE) realError(...a); };
 
 // ---------------------------------------------------------------------------------------------- a drawing and a command line
 const doc = new Doc();

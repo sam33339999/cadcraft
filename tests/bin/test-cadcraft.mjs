@@ -1324,7 +1324,7 @@ section('Clicking an empty spot (0.6 DC.67; settings.inc, cadcraft.js)');
   // cadcraft.js and the modules its init() sections moved to (0.11 PERF.71 round two: cadui-*.js)
   const inc = fs.readFileSync(path.join(APP, 'settings.inc'), 'utf8'), js = ['cadcraft.js', ...fs.readdirSync(APP).filter((f) => /^cadui-.*\.js$/.test(f)).sort()].map((f) => fs.readFileSync(path.join(APP, f), 'utf8')).join('\n');
   ok(/name="ccEmptyClick" value="clear"/.test(inc) && /name="ccEmptyClick" value="keep"/.test(inc), 'Settings › CadCraft has Clears / Keeps the selection');
-  ok(/ccEmptyClick: 'emptyClick'/.test(js) && /setRadio\('ccEmptyClick', 'clear'\)/.test(js) && /settings\.emptyClick !== 'keep'\) \{ host\.setSelection\(new Set\(\)\)/.test(js), 'stored, reset to Clears, and read by the empty click (the browser test drives it)');
+  ok(/ccEmptyClick: 'emptyClick'/.test(js) && /setRadio\('ccEmptyClick', 'clear'\)/.test(js) && /settings\.emptyClick !== 'keep'\) \{ (?:prior = host\.selection; )?host\.setSelection\(new Set\(\)\)/.test(js), 'stored, reset to Clears, and read by the empty click (the browser test drives it)');
 }
 
 section('Totals for a selection (0.6 DF.4; seltotals.js)');
