@@ -2,6 +2,11 @@
 
 記錄日期：2026-11-30。第 1 節的實測數字來自 0.11（`dev` 分支 `f4e08130`）；行號與行數已對照合併 0.12 後的 `dev`（`179cd7d6`）更新。
 
+> **結論（2026-11-30）：採用第四個方案「機械化轉換」，見 [nophp.md](nophp.md)。** PHP 範本由程式自動轉成 JavaScript（Node 版）
+> 或 Go，產生的頁面和真 PHP 逐 byte 相同，已合併進 `dev`（`3474e964`）。下面第 3 節的方案 C（php-wasm）曾在分支
+> `explore/php-wasm` 驗證（82 個 case 逐 byte 相同），因 GPL 授權、需要 Node 24.18 與約 100 MB 下載而未採用；該分支已刪除，
+> 最後的 commit 是 `8bc615e6`。本文件以下保留當時的分析。
+
 ## 1. 現況
 
 - 瀏覽器版（browser edition）可以自己打包並放到網站上：`node devshell/edition.mjs` 產出一個純靜態資料夾
@@ -82,18 +87,10 @@ PHP 檔不動，理論上輸出與系統 PHP 完全相同，系統不需安裝 P
   直接裝 `@php-wasm/node` 會拉進所有版本（約 465 MB），要避免。
 - 替代做法：比照 `devshell/vendor.json` 以固定版本按需下載並驗證，讓 `package.json` 維持沒有依賴。
 
-## 4. 驗證狀態
+## 4. 結果
 
-- 已完成：php-wasm 3.1.66 安裝在 `/tmp/cc-phpwasm` 供測試；比對腳本 `/tmp/cc-wasm-scripts/render.mjs`
-  （用 php-wasm 執行 `render.php`）已寫好。
-- **尚未完成**：用 php-wasm 實際產生頁面，並和真 PHP 的輸出逐 byte 比對（該步驟執行權限被擋，需使用者允許）。
-- 目前沒有系統 PHP 時的替代方案：Docker 包裝腳本 `/tmp/cc-phpwrap/php`（`php:8.3-cli`），用法：
-  `PHP_BIN=/tmp/cc-phpwrap/php node devshell/edition.mjs`。
-
-## 5. 下一步
-
-1. 用 php-wasm 產生 `index.html`（開發版與 `--edition` 各一份），和 Docker 真 PHP 的輸出逐 byte 比對。
-2. 比對一致後，修改 `devshell/edition.mjs`、`devshell/serve.mjs`，並決定 php-wasm 的取得方式
-   （npm 依賴，或比照 `vendor.json` 按需下載）。
-3. 不論最後採 B 或 C，都加一個比對測試：真 PHP 的輸出 vs 新做法的輸出逐 byte 比對，
-   以便同步上游時立即發現差異。
+- 方案 C（php-wasm）：在分支 `explore/php-wasm` 完成逐 byte 比對（82 個 case 相同），未採用；分支已刪除（commit `8bc615e6`）。
+- 採用的做法：機械化轉換（方案 B 的自動化版本，上游改了範本不用手動移植），見 [nophp.md](nophp.md) 與
+  [devshell/nophp/README.md](../devshell/nophp/README.md)。`serve.mjs`、`edition.mjs` 用 `CC_RENDER=php|node|go` 選擇，
+  沒有 PHP 時自動用 Node 版。
+- 原本「下一步」第 3 項的比對測試已做：`devshell/nophp/compare.mjs`（對照真 PHP）與 `tests/bin/test-nophp.mjs`（`npm test`）。

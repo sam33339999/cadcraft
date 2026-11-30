@@ -1,7 +1,7 @@
 # 不用 PHP 產生頁面：Node 版與 Go 版（機械化轉換）
 
-記錄日期：2026-11-30。分支：`explore/no-php-go-node`（從 `dev` `c3296911` 開出）。
-背景與其他方案見 [php-dependency.md](php-dependency.md)（方案 A/B/C）與 [php-wasm-plan.md](php-wasm-plan.md)（分支 `explore/php-wasm`）。
+記錄日期：2026-11-30。在分支 `explore/no-php-go-node` 開發（從 `dev` `c3296911` 開出），已合併進 `dev`（`3474e964`），分支已刪除。
+背景與其他方案見 [php-dependency.md](php-dependency.md)（方案 A/B/C）；php-wasm 的驗證與計畫在已刪除的分支 `explore/php-wasm`（commit `8bc615e6`）。
 
 ## 0. 一句話說明
 
@@ -153,7 +153,7 @@ Go 伺服器只負責提供檔案；上面的 105 MB 執行檔就是用 Node 版
    `cmd/edition-server/main.go`（約 140 行）與 `build-edition-server.mjs`。
 3. **`CC_RENDER` 預設值。** 目前不設時「有 PHP 用 PHP，沒有用 Node 版」，行為對已裝 PHP 的人不變。確定之後可以改成預設 Node 版，
    並更新 `BUILDING.md` 與 `INSTALL.md`。
-4. **`explore/php-wasm` 分支**：這個方案若採用，php-wasm 就不需要了。
+4. ~~**`explore/php-wasm` 分支**~~：已刪除（2026-11-30，commit `8bc615e6`），php-wasm 不採用。
 
 ## 8. 檔案
 
