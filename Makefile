@@ -8,6 +8,7 @@
 #   RENDER       單一執行檔打包時用哪一版產生頁面             預設 node（node / go / php）
 #   TARGET_OS    單一執行檔的目標系統（linux darwin windows） 預設本機
 #   TARGET_ARCH  單一執行檔的目標架構（amd64 arm64）          預設本機
+#   BRIDGE_PORT  bridge-run 的對外連接埠（CadCraft＋Nextcloud 在同一個網址） 預設 8791
 
 VERSION     ?= 0.12
 LOCALE      ?=
@@ -16,6 +17,7 @@ PORT        ?= 8000
 RENDER      ?= node
 TARGET_OS   ?= $(shell go env GOOS 2>/dev/null || echo linux)
 TARGET_ARCH ?= $(shell go env GOARCH 2>/dev/null || echo amd64)
+BRIDGE_PORT ?= 8791
 
 NODE    ?= node
 GO_DIR  := devshell/nophp/go
@@ -26,11 +28,16 @@ EXE     := $(if $(filter windows,$(TARGET_OS)),.exe,)
 SERVER  := dist/cadcraft-edition-v$(SEMVER)-$(TARGET_OS)-$(TARGET_ARCH)$(EXE)
 LANGARG := $(if $(LOCALE),--lang $(LOCALE),)
 GO_ENV  := CC_RENDER=go NOPHP_BIN=$(CURDIR)/$(NOPHP)
+BRIDGE  := integrations/file-manager-bridge
+NC_URL  := http://127.0.0.1:8080
+LANARG  := $(if $(filter 0.0.0.0,$(HOST)),--lan,)
+# 單一執行檔還沒建就先建（server-run、bridge-run、bridge-test 共用）
+NEED_SERVER = @test -x $(SERVER) || $(MAKE) server TARGET_OS=$(TARGET_OS) TARGET_ARCH=$(TARGET_ARCH)
 
 .DEFAULT_GOAL := help
 .PHONY: help node-serve node-render node-edition node-check \
 	go-generate go-build go-serve go-render go-edition go-check \
-	server server-run compare-ref compare compare-node compare-go test clean
+	server server-run nextcloud-up nextcloud-down bridge-run bridge-test compare-ref compare compare-node compare-go test clean
 
 help: ## 列出指令
 	@echo "Node 版（不需要編譯）"
@@ -39,10 +46,12 @@ help: ## 列出指令
 	@grep -hE '^go-[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 	@echo "Go 單一執行檔（瀏覽器版＋伺服器）"
 	@grep -hE '^server[a-z-]*:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
+	@echo "檔案庫橋接：單一執行檔接 Nextcloud（integrations/file-manager-bridge，需要 Docker）"
+	@grep -hE '^(nextcloud|bridge)-[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 	@echo "驗證與清理"
 	@grep -hE '^(compare[a-z-]*|test|clean):.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 	@echo
-	@echo "目前變數：VERSION=$(VERSION) LOCALE=$(LOCALE) HOST=$(HOST) PORT=$(PORT) RENDER=$(RENDER) TARGET_OS=$(TARGET_OS) TARGET_ARCH=$(TARGET_ARCH)"
+	@echo "目前變數：VERSION=$(VERSION) LOCALE=$(LOCALE) HOST=$(HOST) PORT=$(PORT) RENDER=$(RENDER) TARGET_OS=$(TARGET_OS) TARGET_ARCH=$(TARGET_ARCH) BRIDGE_PORT=$(BRIDGE_PORT)"
 
 # ------------------------------------------------------------------ Node 版
 
@@ -93,8 +102,31 @@ server: $(if $(filter go,$(RENDER)),go-build,) ## 瀏覽器版包成單一執行
 		--version $(VERSION) --os $(TARGET_OS) --arch $(TARGET_ARCH)
 
 server-run: ## 執行單一執行檔（沒有就先建）並開瀏覽器（HOST=0.0.0.0 時不開）
-	@test -x $(SERVER) || $(MAKE) server TARGET_OS=$(TARGET_OS) TARGET_ARCH=$(TARGET_ARCH)
+	$(NEED_SERVER)
 	./$(SERVER) --addr $(HOST):$(PORT) $(if $(filter 0.0.0.0,$(HOST)),,--open)
+
+# ------------------------------------------------------------------ 檔案庫橋接（README：integrations/file-manager-bridge）
+#   瀏覽器 ──▶ proxy.mjs :BRIDGE_PORT ─┬─ /cadcraft/… ──▶ 單一執行檔 127.0.0.1:PORT（index.html 插入 cc-bridge-webdav.js）
+#                                     └─ 其他 ─────────▶ Nextcloud 127.0.0.1:8080（登入頁、WebDAV）
+
+nextcloud-up: ## 起測試用 Nextcloud（Docker；第一次下載約 1 GB）；HOST=0.0.0.0 時也接受區網位址
+	$(NODE) $(BRIDGE)/nextcloud.mjs up $(LANARG)
+
+nextcloud-down: ## 刪掉測試用 Nextcloud 和裡面的檔案
+	$(NODE) $(BRIDGE)/nextcloud.mjs down
+
+bridge-run: nextcloud-up ## 單一執行檔＋Nextcloud 放在同一個網址 → http://127.0.0.1:BRIDGE_PORT/（HOST=0.0.0.0 開區網）
+	$(NEED_SERVER)
+	@./$(SERVER) --addr 127.0.0.1:$(PORT) > /dev/null & pid=$$!; trap 'kill $$pid 2>/dev/null' EXIT INT TERM; \
+	echo "單一執行檔：http://127.0.0.1:$(PORT)/（只給 proxy.mjs 用）"; \
+	echo "登入 Nextcloud（alice／cc-bridge-pw-2026），再開 /cadcraft/?file=/projects/base-plan.dxf"; \
+	$(NODE) $(BRIDGE)/proxy.mjs --edition-url http://127.0.0.1:$(PORT) $(NC_URL) $(BRIDGE_PORT) --host $(HOST)
+
+bridge-test: ## 對單一執行檔＋Nextcloud 跑 11 項測試（會重設 Nextcloud 裡 /projects 的圖面）
+	$(NEED_SERVER)
+	@test -d $(BRIDGE)/node_modules || (cd $(BRIDGE) && npm install)
+	@./$(SERVER) --addr 127.0.0.1:8010 > /dev/null & pid=$$!; trap 'kill $$pid 2>/dev/null' EXIT INT TERM; \
+	$(NODE) $(BRIDGE)/test.mjs --edition-url http://127.0.0.1:8010 --port 8793
 
 # ------------------------------------------------------------------ 驗證與清理
 

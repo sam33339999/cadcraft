@@ -133,6 +133,10 @@ MIME 類型照 `.htaccess`／`web.config`。`build-edition-server.mjs` 先打包
 **重點：「用 Go 包成單一執行檔」和「用哪個語言轉換範本」是兩個獨立的決定。** 瀏覽器版是純靜態檔，
 Go 伺服器只負責提供檔案；上面的 105 MB 執行檔就是用 Node 版轉換器打包、再由 Go 嵌入的。
 
+**單一執行檔不含檔案庫整合**（開檔、存檔接到 Nextcloud 等）。橋接和怎麼編譯無關：是在執行檔前面放一個前門，
+由前門把橋接腳本塞進網頁，執行檔一行都不用改（`make bridge-run`、`make bridge-test`；
+見 [integrations/file-manager-bridge/README.md](../integrations/file-manager-bridge/README.md)）。
+
 ## 6. 已知限制
 
 - **只支援這些檔案用到的 PHP。** 上游若在範本用了新語法或新函式，轉換或執行會停下來並指出位置；需要在轉換器或

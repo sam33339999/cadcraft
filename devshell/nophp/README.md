@@ -25,6 +25,7 @@
 | 給別人一個檔案，執行就能用 | `make server` → `dist/cadcraft-edition-v0.12.0-linux-amd64` |
 | 給 Windows／Mac 的人 | `make server TARGET_OS=windows`、`make server TARGET_OS=darwin TARGET_ARCH=arm64` |
 | 在自己電腦啟動單一執行檔 | `make server-run`（會開瀏覽器）；區網用 `make server-run HOST=0.0.0.0` |
+| 開檔、存檔接到檔案庫（Nextcloud 等），不用下載 | `make bridge-run`；單一執行檔本身不含這個功能，見 [檔案庫整合](../../integrations/file-manager-bridge/README.md) |
 | 確認產生的頁面和真 PHP 一樣 | `make compare-ref` 一次（需要 Docker），之後 `make compare` |
 | 跑測試 | `make test` |
 
@@ -106,3 +107,7 @@ C 的首頁其實就是 A 加上 `--edition 0.12` 產生，再由 `edition.mjs` 
 
 檔案預設以 gzip 壓縮後嵌入（440 MB → 105 MB），送出時帶 `Content-Encoding: gzip`；不支援 gzip 的用戶端由伺服器解壓。
 `node devshell/nophp/build-edition-server.mjs --no-gzip` 可以做不壓縮的版本（444 MB）。
+
+單一執行檔**只負責送出 CadCraft 網頁**，沒有登入、不存檔案，也不含檔案庫橋接：單獨執行時，開檔、存檔和一般瀏覽器版一樣（存檔會下載）。
+要接檔案庫，是在它前面放一個「前門」（`make bridge-run`，或正式用 nginx），由前門把橋接腳本塞進網頁；執行檔本身不用改，
+也不需要另外編譯。說明見 [integrations/file-manager-bridge/README.md](../../integrations/file-manager-bridge/README.md)。
