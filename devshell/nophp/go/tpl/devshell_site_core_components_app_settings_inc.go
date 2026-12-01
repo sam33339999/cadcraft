@@ -5,7 +5,7 @@ package tpl
 import . "cadcraft/nophp/php"
 
 func init() {
-	Register("devshell/site/core/components/app-settings.inc", "96e3cc50ee05d2f12442ed1690fef7f19196f7aa63e5126b5c6025ef4ceccb1c", tpl_devshell_site_core_components_app_settings_inc)
+	Register("devshell/site/core/components/app-settings.inc", "13a9a365b77e38531e4bea9057b1602491acdb6010c31ff2995c041125d68e0e", tpl_devshell_site_core_components_app_settings_inc)
 }
 
 func tpl_devshell_site_core_components_app_settings_inc(s *Scope, file string) Value {
@@ -252,61 +252,67 @@ func tpl_devshell_site_core_components_app_settings_inc(s *Scope, file string) V
 		return Value("")
 	}()))}, file+":92"), int64(1)))) && ToBool(Call("version_compare", []Value{Value(ToStr(Idx(Rv(s, "__build", file+":92"), Value("version"), file+":92"))), Value("0.7"), Value(">=")}, file+":92"))))))
 	_ = s.Set("__shell_ui", Value(ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) || ToBool(Value(ToBool(Value(StrictEq(Call("preg_match", []Value{Value("/^\\d{1,3}\\.\\d{1,3}(\\.\\d{1,3})?$/"), Rv(s, "__ver", file+":93")}, file+":93"), int64(1)))) && ToBool(Call("version_compare", []Value{Rv(s, "__ver", file+":93"), Value("0.6"), Value(">=")}, file+":93"))))))
+	_ = s.Set("__setShip", Value(ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) || ToBool(Call("version_compare", []Value{Value(ToStr(func() Value {
+		if t := Idxq(Vq(s, "__build"), Value("version")); t != nil {
+			return t
+		}
+		return Value("0")
+	}())), Value("0.12.1"), Value(">=")}, file+":98"))))
 	_ = s.Set("__secOrd", func(c *Scope) Value {
 		return NewClosure(func(a []Value) Value {
 			s := c.Snapshot()
 			_ = s
-			s.Set("n", Arg(a, 0, file+":96"))
+			s.Set("n", Arg(a, 0, file+":99"))
 			return func() Value {
-				if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
-					return Cat(Cat(Value(" data-sec-order=\""), Rv(s, "n", file+":96")), Value("\""))
+				if ToBool(Rv(s, "__setShip", file+":99")) {
+					return Cat(Cat(Value(" data-sec-order=\""), Rv(s, "n", file+":99")), Value("\""))
 				}
 				return Value("")
 			}()
 		})
 	}(s.Snapshot()))
-	if ToBool(Rv(s, "__shell_ui", file+":98")) {
-		Echo("<script>(function () { try { var v = JSON.parse(localStorage.getItem(")
-		Echo(Call("json_embed", []Value{Cat(Value("cc-app-settings:"), Idx(Rv(s, "app", file+":99"), Value("slug"), file+":99"))}, file+":99"))
-		Echo(") || '{}').ui; if (typeof v === 'number' && v >= 0.8 && v <= 1.4 && v !== 1) { document.documentElement.style.setProperty('--shell-ui', String(v)); document.documentElement.classList.add('shell-ui-sized'); } } catch (e) {} })();</script>\n")
-	}
-	if ToBool(Rv(s, "__shell_07", file+":101")) {
+	if ToBool(Rv(s, "__shell_ui", file+":101")) {
 		Echo("<script>(function () { try { var v = JSON.parse(localStorage.getItem(")
 		Echo(Call("json_embed", []Value{Cat(Value("cc-app-settings:"), Idx(Rv(s, "app", file+":102"), Value("slug"), file+":102"))}, file+":102"))
+		Echo(") || '{}').ui; if (typeof v === 'number' && v >= 0.8 && v <= 1.4 && v !== 1) { document.documentElement.style.setProperty('--shell-ui', String(v)); document.documentElement.classList.add('shell-ui-sized'); } } catch (e) {} })();</script>\n")
+	}
+	if ToBool(Rv(s, "__shell_07", file+":104")) {
+		Echo("<script>(function () { try { var v = JSON.parse(localStorage.getItem(")
+		Echo(Call("json_embed", []Value{Cat(Value("cc-app-settings:"), Idx(Rv(s, "app", file+":105"), Value("slug"), file+":105"))}, file+":105"))
 		Echo(") || '{}').density; if (v === 'compact') document.documentElement.setAttribute('data-cc-density', 'compact'); } catch (e) {} })();</script>\n")
 	}
 	Echo("<dialog class=\"shell-settings")
 	Echo(func() Value {
-		if ToBool(Value(ToBool(Call("method_exists", []Value{Value("AppBuilds"), Value("wideSettings")}, file+":104")) && ToBool(SCall("AppBuilds", "wideSettings", []Value{Rv(s, "__build", file+":104")}, file+":104")))) {
+		if ToBool(Value(ToBool(Call("method_exists", []Value{Value("AppBuilds"), Value("wideSettings")}, file+":107")) && ToBool(SCall("AppBuilds", "wideSettings", []Value{Rv(s, "__build", file+":107")}, file+":107")))) {
 			return Value(" shell-settings-wide")
 		}
 		return Value("")
 	}())
 	Echo("\" data-app-settings data-app=\"")
-	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":104"), Value("slug"), file+":104")}, file+":104"))
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":107"), Value("slug"), file+":107")}, file+":107"))
 	Echo("\" data-app-name=\"")
-	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":104"), Value("name"), file+":104")}, file+":104"))
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":107"), Value("name"), file+":107")}, file+":107"))
 	Echo("\"")
 	Echo(func() Value {
-		if ToBool(Rv(s, "__panels", file+":104")) {
-			return Cat(Cat(Value(" data-panels=\""), Call("e", []Value{Call("implode", []Value{Value(" "), Rv(s, "__panels", file+":104")}, file+":104")}, file+":104")), Value("\""))
+		if ToBool(Rv(s, "__panels", file+":107")) {
+			return Cat(Cat(Value(" data-panels=\""), Call("e", []Value{Call("implode", []Value{Value(" "), Rv(s, "__panels", file+":107")}, file+":107")}, file+":107")), Value("\""))
 		}
 		return Value("")
 	}())
 	Echo(func() Value {
-		if ToBool(Rv(s, "__shell_ui", file+":104")) {
+		if ToBool(Rv(s, "__shell_ui", file+":107")) {
 			return Value(" data-shell-ui")
 		}
 		return Value("")
 	}())
 	Echo(func() Value {
-		if ToBool(Rv(s, "__shell_07", file+":104")) {
+		if ToBool(Rv(s, "__shell_07", file+":107")) {
 			return Value(" data-shell-07")
 		}
 		return Value("")
 	}())
 	Echo(func() Value {
-		if ToBool(Value(ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) && ToBool(Value(StrictEq(func() Value {
+		if ToBool(Value(ToBool(Rv(s, "__setShip", file+":107")) && ToBool(Value(StrictEq(func() Value {
 			if t := Idxq(Idxq(Vq(s, "__build"), Value("manifest")), Value("toolbarRows")); t != nil {
 				return t
 			}
@@ -317,707 +323,707 @@ func tpl_devshell_site_core_components_app_settings_inc(s *Scope, file string) V
 		return Value("")
 	}())
 	Echo(" aria-labelledby=\"shell-settings-h\">\n  <form method=\"dialog\" class=\"shell-dlg\">\n    <div class=\"shell-dlg-head\">\n      <h2 id=\"shell-settings-h\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.title"), Rv(s, "__an", file+":107")}, file+":107"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.title"), Rv(s, "__an", file+":110")}, file+":110"))
 	Echo("</h2>\n      <button type=\"submit\" class=\"shell-x\" aria-label=\"")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.close")}, file+":108"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.close")}, file+":111"))
 	Echo("\"><i class=\"bi bi-x-lg\" aria-hidden=\"true\"></i></button>\n    </div>\n    <div class=\"shell-tabrow\">\n    ")
-	if ToBool(Rv(s, "__own_settings", file+":111")) {
+	if ToBool(Rv(s, "__own_settings", file+":114")) {
 		Echo("      <div class=\"shell-tabs\" role=\"tablist\" aria-label=\"")
-		Echo(SCall("Lang", "e", []Value{Value("shell.bar.settings")}, file+":112"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.bar.settings")}, file+":115"))
 		Echo("\" data-settings-tabs hidden>\n        <button type=\"button\" role=\"tab\" id=\"shell-tab-app\" aria-controls=\"shell-pane-app\" aria-selected=\"true\" data-settings-tab=\"app\">")
-		Echo(Call("e", []Value{Idx(Rv(s, "app", file+":113"), Value("name"), file+":113")}, file+":113"))
+		Echo(Call("e", []Value{Idx(Rv(s, "app", file+":116"), Value("name"), file+":116")}, file+":116"))
 		Echo("</button>\n        <button type=\"button\" role=\"tab\" id=\"shell-tab-general\" aria-controls=\"shell-pane-general\" aria-selected=\"false\" tabindex=\"-1\" data-settings-tab=\"general\">")
 		Echo(SCall("Lang", "e", []Value{func() Value {
-			if ToBool(Rv(s, "__shell_07", file+":114")) {
+			if ToBool(Rv(s, "__shell_07", file+":117")) {
 				return Value("shell.settings.global")
 			}
 			return Value("shell.settings.general")
-		}()}, file+":114"))
+		}()}, file+":117"))
 		Echo("</button>\n      </div>\n    ")
 	}
 	Echo("      ")
-	_ = CallV(Rv(s, "__versionSet", file+":117"), []Value{}, file+":117")
+	_ = CallV(Rv(s, "__versionSet", file+":120"), []Value{}, file+":120")
 	Echo("    </div>\n    <div class=\"shell-dlg-body\">\n      ")
-	if ToBool(Rv(s, "__own_settings", file+":120")) {
+	if ToBool(Rv(s, "__own_settings", file+":123")) {
 		Echo("        <section class=\"shell-pane\" id=\"shell-pane-app\" role=\"tabpanel\" aria-labelledby=\"shell-tab-app\" data-settings-pane=\"app\">\n          <p class=\"shell-hint-text shell-pane-lede\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.app_only"), Rv(s, "__an", file+":122")}, file+":122"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.app_only"), Rv(s, "__an", file+":125")}, file+":125"))
 		Echo("</p>\n          ")
-		if ToBool(SCall("AppBuilds", "input", []Value{Rv(s, "__build", file+":123")}, file+":123")) {
+		if ToBool(SCall("AppBuilds", "input", []Value{Rv(s, "__build", file+":126")}, file+":126")) {
 			Echo("          <fieldset class=\"shell-set shell-set-wide\" data-input-set")
 			Echo(func() Value {
-				if ToBool(Value(!StrictEq(Rv(s, "__input_group", file+":124"), Value("")))) {
-					return Cat(Cat(Value(" data-sec-group=\""), Call("e", []Value{Rv(s, "__input_group", file+":124")}, file+":124")), Value("\""))
+				if ToBool(Value(!StrictEq(Rv(s, "__input_group", file+":127"), Value("")))) {
+					return Cat(Cat(Value(" data-sec-group=\""), Call("e", []Value{Rv(s, "__input_group", file+":127")}, file+":127")), Value("\""))
 				}
 				return Value("")
 			}())
 			Echo(">\n            <legend>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.input.legend")}, file+":125"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.input.legend")}, file+":128"))
 			Echo("</legend>\n            <div data-input-settings><p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.input.loading")}, file+":126"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.input.loading")}, file+":129"))
 			Echo("</p></div>\n          </fieldset>\n          ")
 		}
 		Echo("          ")
-		_ = Include(Rv(s, "__own_settings", file+":129"), s, false, file+":129")
+		_ = Include(Rv(s, "__own_settings", file+":132"), s, false, file+":132")
 		Echo("        </section>\n      ")
 	}
 	Echo("      <section class=\"shell-pane\" id=\"shell-pane-general\"")
 	Echo(func() Value {
-		if ToBool(Rv(s, "__own_settings", file+":132")) {
+		if ToBool(Rv(s, "__own_settings", file+":135")) {
 			return Value(" role=\"tabpanel\" aria-labelledby=\"shell-tab-general\"")
 		}
 		return Value("")
 	}())
 	Echo(" data-settings-pane=\"general\">\n")
-	if ToBool(Rv(s, "__shell_ui", file+":133")) {
+	if ToBool(Rv(s, "__shell_ui", file+":136")) {
 		Echo("      <fieldset data-sec-group=\"interface\" class=\"shell-set\" data-layout-set")
-		Echo(CallV(Rv(s, "__secOrd", file+":134"), []Value{int64(2)}, file+":134"))
+		Echo(CallV(Rv(s, "__secOrd", file+":137"), []Value{int64(2)}, file+":137"))
 		Echo(">\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.layout")}, file+":135"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.layout")}, file+":138"))
 		Echo("</legend>\n        ")
-		_ = s.Set("__ws", SCall("AppBuilds", "workspaces", []Value{Rv(s, "__build", file+":138")}, file+":138"))
+		_ = s.Set("__ws", SCall("AppBuilds", "workspaces", []Value{Rv(s, "__build", file+":141")}, file+":141"))
 		Echo("        <section class=\"shell-group\" aria-labelledby=\"shell-grp-pick\"><h3 class=\"shell-group-h\" id=\"shell-grp-pick\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.group.pick")}, file+":139"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.group.pick")}, file+":142"))
 		Echo("</h3>\n        <p class=\"shell-hint-text\" id=\"shell-ws-h\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.label")}, file+":140"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.label")}, file+":143"))
 		Echo("</p>\n        ")
 		Echo("        <div class=\"shell-ws-pick\" data-ws-pick>\n        <button type=\"button\" class=\"shell-ws-trigger\" data-ws-trigger aria-haspopup=\"true\" aria-expanded=\"false\" aria-controls=\"shell-ws-pop\" aria-labelledby=\"shell-ws-h shell-ws-cur\"><span class=\"shell-ws-cur\" id=\"shell-ws-cur\" data-ws-cur></span><i class=\"bi bi-caret-down-fill\" aria-hidden=\"true\"></i></button>\n        <div class=\"shell-ws-pop\" id=\"shell-ws-pop\" data-ws-pop>\n        <div class=\"shell-seg shell-seg-col\" role=\"radiogroup\" aria-labelledby=\"shell-ws-h\" data-ws-set>\n          <label class=\"shell-ws-opt\"><input type=\"radio\" name=\"workspace\" value=\"standard\"> <i class=\"bi bi-layout-text-window\" aria-hidden=\"true\"></i> <span><span class=\"shell-ws-name\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.standard")}, file+":146"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.standard")}, file+":149"))
 		Echo("</span> <span class=\"shell-hint-text shell-ws-hint\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.standard.hint")}, file+":146"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.standard.hint")}, file+":149"))
 		Echo("</span></span></label>\n          ")
-		for _, kv4 := range Iter(Add(Arr(Item{1, Value("docked"), Value("bi-layout-sidebar-inset")}, Item{1, Value("toolbox"), Value("bi-tools")}, Item{1, Value("autorev"), Value("bi-layout-sidebar")}, Item{1, Value("duncan"), Value("bi-layout-three-columns")}, Item{1, Value("vector"), Value("bi-window-desktop")}, Item{1, Value("sketch"), Value("bi-box")}, Item{1, Value("rhino"), Value("bi-bounding-box")}, Item{1, Value("pro-cad1"), Value("bi-layout-text-window-reverse")}, Item{1, Value("pro-cad2"), Value("bi-diagram-3")}, Item{1, Value("pro-cad3"), Value("bi-pencil-square")}, Item{1, Value("pro-cad4"), Value("bi-columns-gap")}), Arr(Item{1, Cat(Value("simple-"), Idx(Rv(s, "app", file+":147"), Value("slug"), file+":147")), Value("bi-person-check")})), file+":147") {
+		for _, kv4 := range Iter(Add(Arr(Item{1, Value("docked"), Value("bi-layout-sidebar-inset")}, Item{1, Value("toolbox"), Value("bi-tools")}, Item{1, Value("autorev"), Value("bi-layout-sidebar")}, Item{1, Value("duncan"), Value("bi-layout-three-columns")}, Item{1, Value("vector"), Value("bi-window-desktop")}, Item{1, Value("sketch"), Value("bi-box")}, Item{1, Value("rhino"), Value("bi-bounding-box")}, Item{1, Value("pro-cad1"), Value("bi-layout-text-window-reverse")}, Item{1, Value("pro-cad2"), Value("bi-diagram-3")}, Item{1, Value("pro-cad3"), Value("bi-pencil-square")}, Item{1, Value("pro-cad4"), Value("bi-columns-gap")}), Arr(Item{1, Cat(Value("simple-"), Idx(Rv(s, "app", file+":150"), Value("slug"), file+":150")), Value("bi-person-check")})), file+":150") {
 			_ = s.Set("__wk", kv4.K)
 			_ = s.Set("__wi", kv4.V)
-			_ = s.Set("__won", Call("in_array", []Value{Rv(s, "__wk", file+":147"), Rv(s, "__ws", file+":147"), Value(true)}, file+":147"))
+			_ = s.Set("__won", Call("in_array", []Value{Rv(s, "__wk", file+":150"), Rv(s, "__ws", file+":150"), Value(true)}, file+":150"))
 			Echo("          <label class=\"shell-ws-opt")
 			Echo(func() Value {
-				if ToBool(Rv(s, "__won", file+":148")) {
+				if ToBool(Rv(s, "__won", file+":151")) {
 					return Value("")
 				}
 				return Value(" is-off")
 			}())
 			Echo("\"><input type=\"radio\" name=\"workspace\" value=\"")
-			Echo(Rv(s, "__wk", file+":148"))
+			Echo(Rv(s, "__wk", file+":151"))
 			Echo("\"")
 			Echo(func() Value {
-				if ToBool(Rv(s, "__won", file+":148")) {
+				if ToBool(Rv(s, "__won", file+":151")) {
 					return Value("")
 				}
 				return Value(" disabled")
 			}())
 			Echo("> <i class=\"bi ")
-			Echo(Rv(s, "__wi", file+":148"))
+			Echo(Rv(s, "__wi", file+":151"))
 			Echo("\" aria-hidden=\"true\"></i> <span><span class=\"shell-ws-name\">")
-			Echo(SCall("Lang", "e", []Value{Cat(Value("shell.ws."), Call("str_replace", []Value{Value("-"), Value(""), Rv(s, "__wk", file+":148")}, file+":148"))}, file+":148"))
-			if ToBool(Value(!ToBool(Rv(s, "__won", file+":148")))) {
+			Echo(SCall("Lang", "e", []Value{Cat(Value("shell.ws."), Call("str_replace", []Value{Value("-"), Value(""), Rv(s, "__wk", file+":151")}, file+":151"))}, file+":151"))
+			if ToBool(Value(!ToBool(Rv(s, "__won", file+":151")))) {
 				Echo(" <span class=\"shell-hint-text\">(")
 				Echo(SCall("Lang", "e", []Value{func() Value {
-					if ToBool(Value(StrictEq(Rv(s, "__wk", file+":148"), Value("toolbox")))) {
+					if ToBool(Value(StrictEq(Rv(s, "__wk", file+":151"), Value("toolbox")))) {
 						return Value("shell.ws.notbuilt")
 					}
 					return Value("shell.ws.notyet")
-				}(), Rv(s, "__an", file+":148")}, file+":148"))
+				}(), Rv(s, "__an", file+":151")}, file+":151"))
 				Echo(")</span>")
 			}
 			Echo("</span> <span class=\"shell-hint-text shell-ws-hint\">")
-			Echo(SCall("Lang", "e", []Value{Cat(Cat(Value("shell.ws."), Call("str_replace", []Value{Value("-"), Value(""), Rv(s, "__wk", file+":148")}, file+":148")), Value(".hint"))}, file+":148"))
+			Echo(SCall("Lang", "e", []Value{Cat(Cat(Value("shell.ws."), Call("str_replace", []Value{Value("-"), Value(""), Rv(s, "__wk", file+":151")}, file+":151")), Value(".hint"))}, file+":151"))
 			Echo("</span></span></label>\n          ")
 		}
 		Echo("        </div>\n        ")
 		Echo("        <div class=\"shell-ws-extra\" data-ws-extra hidden>\n          <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.extra")}, file+":154"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.extra")}, file+":157"))
 		Echo("</p>\n          <div class=\"shell-seg shell-seg-col\" role=\"radiogroup\" aria-label=\"")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.extra")}, file+":155"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.extra")}, file+":158"))
 		Echo("\" data-ws-extra-list></div>\n        </div>\n        </div>\n        </div>\n        ")
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":162")) {
 			Echo("        <p class=\"shell-hint-text\" id=\"shell-ws-scope-h\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope")}, file+":161"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope")}, file+":164"))
 			Echo("</p>\n        <div class=\"shell-seg\" role=\"radiogroup\" aria-labelledby=\"shell-ws-scope-h\" data-ws-scope-set>\n          <label><input type=\"radio\" name=\"ws-scope\" value=\"app\" data-ws-scope> <i class=\"bi bi-app\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope.app")}, file+":163"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope.app")}, file+":166"))
 			Echo(" <strong data-ws-perapp-name></strong></label>\n          <label><input type=\"radio\" name=\"ws-scope\" value=\"all\" data-ws-scope> <i class=\"bi bi-grid-3x3-gap\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope.all")}, file+":164"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope.all")}, file+":167"))
 			Echo("</label>\n        </div>\n        <p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope.hint")}, file+":166"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.ws.scope.hint")}, file+":169"))
 			Echo("</p>\n        ")
 		} else {
 			Echo("        <label class=\"shell-ws-perapp\"><input type=\"checkbox\" data-ws-perapp> <span>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.ws.perapp")}, file+":168"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.ws.perapp")}, file+":171"))
 			Echo(" <strong data-ws-perapp-name></strong></span></label>\n        <p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.ws.perapp.hint")}, file+":169"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.ws.perapp.hint")}, file+":172"))
 			Echo("</p>\n")
 		}
 		Echo("        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.hint")}, file+":171"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.hint")}, file+":174"))
 		Echo("</p>\n        ")
 		Echo("        <p class=\"shell-hint-text\" data-ws-cannot role=\"status\" hidden></p>\n        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-files\"><h3 class=\"shell-group-h\" id=\"shell-grp-files\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.group.files")}, file+":175"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.group.files")}, file+":178"))
 		Echo("</h3>\n        ")
 		Echo("        <div class=\"shell-btns\" data-ws-arrange-row hidden>\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-ws-arrange><i class=\"bi bi-grid-1x2\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.arrange")}, file+":178"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.arrange")}, file+":181"))
 		Echo("</button>\n        </div>\n        <div class=\"shell-btns\" data-ws-io hidden>\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-ws-import><i class=\"bi bi-box-arrow-in-down\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.import")}, file+":181"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.import")}, file+":184"))
 		Echo("</button>\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-ws-export><i class=\"bi bi-box-arrow-up\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.export")}, file+":182"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.export")}, file+":185"))
 		Echo("</button>\n          <input type=\"file\" accept=\".json,application/json\" data-ws-file hidden>\n        </div>\n        <p class=\"shell-hint-text\" data-ws-io-hint hidden>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.io.hint")}, file+":185"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.io.hint")}, file+":188"))
 		Echo(" ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.ws.drop")}, file+":185"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.ws.drop")}, file+":188"))
 		Echo("</p>\n        <p class=\"shell-hint-text\" data-ws-io-msg role=\"status\" aria-live=\"polite\"></p>\n        </section>\n        ")
 		Echo("        <section class=\"shell-group\" aria-labelledby=\"shell-grp-env\"><h3 class=\"shell-group-h\" id=\"shell-grp-env\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.group.env")}, file+":190"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.group.env")}, file+":193"))
 		Echo("</h3>\n        <div class=\"shell-env\" data-env-set>\n          <p class=\"shell-hint-text\" id=\"shell-env-h\"><strong>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.label")}, file+":192"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.label")}, file+":195"))
 		Echo("</strong> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.hint")}, file+":192"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.hint")}, file+":195"))
 		Echo("</p>\n          <div class=\"shell-env-row\">\n            <select class=\"select-cc\" data-env-list aria-labelledby=\"shell-env-h\"><option value=\"\" class=\"select-placeholder\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.none")}, file+":194"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.none")}, file+":197"))
 		Echo("</option></select>\n            <button type=\"button\" class=\"btn-line btn-sm-cc\" data-env-use disabled><i class=\"bi bi-check2-circle\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.use")}, file+":195"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.use")}, file+":198"))
 		Echo("</button>\n            <button type=\"button\" class=\"btn-line btn-sm-cc\" data-env-remove disabled><i class=\"bi bi-x-lg\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.remove")}, file+":196"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.remove")}, file+":199"))
 		Echo("</button>\n          </div>\n          <div class=\"shell-env-row\">\n            <input type=\"text\" class=\"shell-env-name\" maxlength=\"40\" data-env-name aria-label=\"")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.name")}, file+":199"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.name")}, file+":202"))
 		Echo("\" placeholder=\"")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.name")}, file+":199"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.name")}, file+":202"))
 		Echo("\">\n            <button type=\"button\" class=\"btn-line btn-sm-cc\" data-env-save><i class=\"bi bi-save\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.save")}, file+":200"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.save")}, file+":203"))
 		Echo("</button>\n          </div>\n          <div class=\"shell-btns\">\n            <button type=\"button\" class=\"btn-line btn-sm-cc\" data-env-import><i class=\"bi bi-box-arrow-in-down\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.import")}, file+":203"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.import")}, file+":206"))
 		Echo("</button>\n            <button type=\"button\" class=\"btn-line btn-sm-cc\" data-env-export disabled><i class=\"bi bi-box-arrow-up\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.env.export")}, file+":204"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.env.export")}, file+":207"))
 		Echo("</button>\n            <input type=\"file\" accept=\".json,application/json\" data-env-file hidden>\n          </div>\n          <p class=\"shell-hint-text\" data-env-msg role=\"status\" aria-live=\"polite\"></p>\n        </div>\n        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-lost\"><h3 class=\"shell-group-h\" id=\"shell-grp-lost\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.group.lost")}, file+":210"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.group.lost")}, file+":213"))
 		Echo("</h3>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.layout.lost")}, file+":211"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.layout.lost")}, file+":214"))
 		Echo("</p>\n        <div class=\"shell-btns\">\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-layout-reset><i class=\"bi bi-arrow-counterclockwise\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.layout.reset")}, file+":213"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.layout.reset")}, file+":216"))
 		Echo("</button>\n        </div>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.layout.hint"), Rv(s, "__an", file+":215")}, file+":215"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.layout.hint"), Rv(s, "__an", file+":218")}, file+":218"))
 		Echo("</p>\n        </section>\n      </fieldset>\n      ")
 		_ = s.Set("__icTheme", Call("strtolower", []Value{Call("trim", []Value{Value(ToStr(func() Value {
-			if ToBool(Call("function_exists", []Value{Value("env")}, file+":222")) {
-				return Call("env", []Value{Value("SHELL_ICON_THEME"), Value("")}, file+":222")
+			if ToBool(Call("function_exists", []Value{Value("env")}, file+":225")) {
+				return Call("env", []Value{Value("SHELL_ICON_THEME"), Value("")}, file+":225")
 			}
 			return Value("")
-		}()))}, file+":222")}, file+":222"))
-		_ = s.Set("__icTheme", Value(ToBool(Value(ToBool(Value(ToBool(Value(ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":223"), Value("1")))) || ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":223"), Value("true")))))) || ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":223"), Value("on")))))) || ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":223"), Value("yes")))))) || ToBool(Value(ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":223"), Value("lab")))) && ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev")))))))))))
+		}()))}, file+":225")}, file+":225"))
+		_ = s.Set("__icTheme", Value(ToBool(Value(ToBool(Value(ToBool(Value(ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":226"), Value("1")))) || ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":226"), Value("true")))))) || ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":226"), Value("on")))))) || ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":226"), Value("yes")))))) || ToBool(Value(ToBool(Value(StrictEq(Rv(s, "__icTheme", file+":226"), Value("lab")))) && ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev")))))))))))
 		Echo("      <fieldset data-sec-group=\"interface\" class=\"shell-set\" data-icons-set")
-		Echo(CallV(Rv(s, "__secOrd", file+":224"), []Value{int64(3)}, file+":224"))
+		Echo(CallV(Rv(s, "__secOrd", file+":227"), []Value{int64(3)}, file+":227"))
 		Echo(">\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons")}, file+":225"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons")}, file+":228"))
 		Echo("</legend>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-icstyle\"><h3 class=\"shell-group-h\" id=\"shell-grp-icstyle\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.group.ic.style")}, file+":226"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.group.ic.style")}, file+":229"))
 		Echo("</h3>\n        <p class=\"shell-hint-text\" id=\"shell-ic-h\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.label")}, file+":227"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.label")}, file+":230"))
 		Echo("</p>\n        <div class=\"shell-seg shell-seg-col\" role=\"radiogroup\" aria-labelledby=\"shell-ic-h\">\n          <label class=\"shell-ws-opt\"><input type=\"radio\" name=\"icons\" value=\"full\"> <i class=\"bi bi-palette\" aria-hidden=\"true\"></i> <span><span class=\"shell-ws-name\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.full")}, file+":229"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.full")}, file+":232"))
 		Echo("</span> <span class=\"shell-hint-text shell-ws-hint\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.full.hint")}, file+":229"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.full.hint")}, file+":232"))
 		Echo("</span></span></label>\n          <label class=\"shell-ws-opt\"><input type=\"radio\" name=\"icons\" value=\"outline\"> <i class=\"bi bi-pencil\" aria-hidden=\"true\"></i> <span><span class=\"shell-ws-name\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.outline")}, file+":230"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.outline")}, file+":233"))
 		Echo("</span> <span class=\"shell-hint-text shell-ws-hint\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.outline.hint")}, file+":230"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.outline.hint")}, file+":233"))
 		Echo("</span></span></label>\n          ")
-		if ToBool(Rv(s, "__icTheme", file+":231")) {
+		if ToBool(Rv(s, "__icTheme", file+":234")) {
 			Echo("<label class=\"shell-ws-opt\"><input type=\"radio\" name=\"icons\" value=\"theme\"> <i class=\"bi bi-palette2\" aria-hidden=\"true\"></i> <span><span class=\"shell-ws-name\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.theme")}, file+":231"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.theme")}, file+":234"))
 			Echo("</span> <span class=\"shell-hint-text shell-ws-hint\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.theme.hint")}, file+":231"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.theme.hint")}, file+":234"))
 			Echo("</span></span></label>")
 		}
 		Echo("          <label class=\"shell-ws-opt\"><input type=\"radio\" name=\"icons\" value=\"app\"> <i class=\"bi bi-grid-3x3-gap\" aria-hidden=\"true\"></i> <span><span class=\"shell-ws-name\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.app")}, file+":232"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.app")}, file+":235"))
 		Echo("</span> <span class=\"shell-hint-text shell-ws-hint\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.app.hint")}, file+":232"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.app.hint")}, file+":235"))
 		Echo("</span></span></label>\n        </div>\n        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-iccolor\"><h3 class=\"shell-group-h\" id=\"shell-grp-iccolor\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.group.ic.color")}, file+":235"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.group.ic.color")}, file+":238"))
 		Echo("</h3>\n        <div class=\"shell-row\" data-icons-color-row>\n          <label for=\"shell-ic-color\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.color")}, file+":237"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.color")}, file+":240"))
 		Echo("</label>\n          <input type=\"color\" id=\"shell-ic-color\" data-icons-color value=\"#1b7fb5\">\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-icons-reset><i class=\"bi bi-arrow-counterclockwise\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.reset")}, file+":239"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.reset")}, file+":242"))
 		Echo("</button>\n        </div>\n        <div class=\"shell-icons-preview\" aria-hidden=\"true\" data-icons-preview></div>\n        ")
-		if ToBool(Rv(s, "__icTheme", file+":242")) {
+		if ToBool(Rv(s, "__icTheme", file+":245")) {
 			Echo("        <div class=\"shell-row\" data-icons-theme-row>\n          <label for=\"shell-ic-theme\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor")}, file+":244"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor")}, file+":247"))
 			Echo("</label>\n          <select id=\"shell-ic-theme\" data-icons-theme>\n            <option value=\"\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor.app")}, file+":246"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor.app")}, file+":249"))
 			Echo("</option>\n            ")
-			for _, kv5 := range Iter(Arr(Item{0, nil, Value("red")}, Item{0, nil, Value("blue")}, Item{0, nil, Value("orange")}, Item{0, nil, Value("magenta")}, Item{0, nil, Value("ochre")}, Item{0, nil, Value("green")}, Item{0, nil, Value("violet")}, Item{0, nil, Value("cyan")}), file+":247") {
+			for _, kv5 := range Iter(Arr(Item{0, nil, Value("red")}, Item{0, nil, Value("blue")}, Item{0, nil, Value("orange")}, Item{0, nil, Value("magenta")}, Item{0, nil, Value("ochre")}, Item{0, nil, Value("green")}, Item{0, nil, Value("violet")}, Item{0, nil, Value("cyan")}), file+":250") {
 				_ = s.Set("__l", kv5.V)
 				Echo("<option value=\"")
-				Echo(Rv(s, "__l", file+":247"))
+				Echo(Rv(s, "__l", file+":250"))
 				Echo("\">")
-				Echo(SCall("Lang", "e", []Value{Cat(Value("shell.icons.layer."), Rv(s, "__l", file+":247"))}, file+":247"))
+				Echo(SCall("Lang", "e", []Value{Cat(Value("shell.icons.layer."), Rv(s, "__l", file+":250"))}, file+":250"))
 				Echo("</option>")
 			}
 			Echo("            <option value=\"custom\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor.custom")}, file+":248"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor.custom")}, file+":251"))
 			Echo("</option>\n          </select>\n          <input type=\"color\" data-icons-theme-hex value=\"#1b7fb5\" aria-label=\"")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor.custom")}, file+":250"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.themecolor.custom")}, file+":253"))
 			Echo("\">\n        </div>\n        <p class=\"shell-hint-text\" data-icons-check hidden></p>")
 			Echo("        <label class=\"shell-row\"><input type=\"checkbox\" data-icons-labels> <span>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.icons.labels")}, file+":253"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.icons.labels")}, file+":256"))
 			Echo("</span></label>\n        ")
 		}
 		Echo("        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.icons.hint")}, file+":255"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.icons.hint")}, file+":258"))
 		Echo("</p>\n        </section>\n      </fieldset>\n")
 	}
 	Echo("      <fieldset data-sec-group=\"interface\" class=\"shell-set\"")
-	Echo(CallV(Rv(s, "__secOrd", file+":259"), []Value{int64(1)}, file+":259"))
+	Echo(CallV(Rv(s, "__secOrd", file+":262"), []Value{int64(1)}, file+":262"))
 	Echo(">\n        <legend>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.theme")}, file+":260"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.theme")}, file+":263"))
 	Echo("</legend>\n        ")
 	_ = s.Set("__thv", Call("strtolower", []Value{Call("trim", []Value{Value(ToStr(func() Value {
-		if ToBool(Call("function_exists", []Value{Value("env")}, file+":263")) {
-			return Call("env", []Value{Value("SHELL_THEME_TOGGLE"), Value("")}, file+":263")
+		if ToBool(Call("function_exists", []Value{Value("env")}, file+":266")) {
+			return Call("env", []Value{Value("SHELL_THEME_TOGGLE"), Value("")}, file+":266")
 		}
 		return Value("")
-	}()))}, file+":263")}, file+":263"))
-	_ = s.Set("__thIcons", Value(ToBool(Call("in_array", []Value{Rv(s, "__thv", file+":264"), Arr(Item{0, nil, Value("1")}, Item{0, nil, Value("true")}, Item{0, nil, Value("yes")}, Item{0, nil, Value("on")}), Value(true)}, file+":264")) || ToBool(Value(ToBool(Value(StrictEq(Rv(s, "__thv", file+":264"), Value("lab")))) && ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev")))))))))))
+	}()))}, file+":266")}, file+":266"))
+	_ = s.Set("__thIcons", Value(ToBool(Call("in_array", []Value{Rv(s, "__thv", file+":267"), Arr(Item{0, nil, Value("1")}, Item{0, nil, Value("true")}, Item{0, nil, Value("yes")}, Item{0, nil, Value("on")}), Value(true)}, file+":267")) || ToBool(Value(ToBool(Value(StrictEq(Rv(s, "__thv", file+":267"), Value("lab")))) && ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev")))))))))))
 	Echo("        <div class=\"shell-seg\" role=\"radiogroup\" aria-label=\"")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.theme")}, file+":265"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.theme")}, file+":268"))
 	Echo("\">\n          <label><input type=\"radio\" name=\"theme\" value=\"paper\"> <i class=\"bi bi-sun\" aria-hidden=\"true\"></i> ")
 	Echo(SCall("Lang", "e", []Value{func() Value {
-		if ToBool(Rv(s, "__thIcons", file+":266")) {
+		if ToBool(Rv(s, "__thIcons", file+":269")) {
 			return Value("shell.bar.light")
 		}
 		return Value("shell.settings.theme.paper")
-	}()}, file+":266"))
+	}()}, file+":269"))
 	Echo("</label>\n          <label><input type=\"radio\" name=\"theme\" value=\"model\"> <i class=\"bi bi-moon\" aria-hidden=\"true\"></i> ")
 	Echo(SCall("Lang", "e", []Value{func() Value {
-		if ToBool(Rv(s, "__thIcons", file+":267")) {
+		if ToBool(Rv(s, "__thIcons", file+":270")) {
 			return Value("shell.bar.dark")
 		}
 		return Value("shell.settings.theme.model")
-	}()}, file+":267"))
+	}()}, file+":270"))
 	Echo("</label>\n          <label><input type=\"radio\" name=\"theme\" value=\"system\"> <i class=\"bi bi-circle-half\" aria-hidden=\"true\"></i> ")
 	Echo(SCall("Lang", "e", []Value{func() Value {
-		if ToBool(Rv(s, "__thIcons", file+":268")) {
+		if ToBool(Rv(s, "__thIcons", file+":271")) {
 			return Value("shell.bar.system")
 		}
 		return Value("shell.settings.theme.system")
-	}()}, file+":268"))
+	}()}, file+":271"))
 	Echo("</label>\n        </div>\n        <p class=\"shell-hint-text\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.theme.hint")}, file+":270"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.theme.hint")}, file+":273"))
 	Echo("</p>\n      </fieldset>\n")
-	if ToBool(Value(Cmp(Call("count", []Value{Rv(s, "__langs", file+":272")}, file+":272"), int64(1)) > 0)) {
+	if ToBool(Value(Cmp(Call("count", []Value{Rv(s, "__langs", file+":275")}, file+":275"), int64(1)) > 0)) {
 		Echo("\n      <fieldset data-sec-group=\"language\" class=\"shell-set\" data-lang-set>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang")}, file+":275"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang")}, file+":278"))
 		Echo("</legend>\n        <div class=\"shell-row\">\n          <label for=\"shell-lang\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.label")}, file+":277"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.label")}, file+":280"))
 		Echo("</label>\n          <select id=\"shell-lang\" class=\"select-cc\" name=\"lang\" data-lang-now=\"")
-		Echo(Call("e", []Value{SCall("Lang", "locale", []Value{}, file+":278")}, file+":278"))
+		Echo(Call("e", []Value{SCall("Lang", "locale", []Value{}, file+":281")}, file+":281"))
 		Echo("\">\n            <option value=\"\"")
 		Echo(func() Value {
-			if ToBool(Value(StrictEq(Rv(s, "__lang_pick", file+":279"), Value("")))) {
+			if ToBool(Value(StrictEq(Rv(s, "__lang_pick", file+":282"), Value("")))) {
 				return Value(" selected")
 			}
 			return Value("")
 		}())
 		Echo(">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.auto")}, file+":279"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.auto")}, file+":282"))
 		Echo("</option>\n            ")
-		for _, kv6 := range Iter(Rv(s, "__langs", file+":280"), file+":280") {
+		for _, kv6 := range Iter(Rv(s, "__langs", file+":283"), file+":283") {
 			_ = s.Set("__l", kv6.K)
 			_ = s.Set("__name", kv6.V)
 			Echo("              <option value=\"")
-			Echo(Call("e", []Value{Rv(s, "__l", file+":281")}, file+":281"))
+			Echo(Call("e", []Value{Rv(s, "__l", file+":284")}, file+":284"))
 			Echo("\" lang=\"")
 			Echo(Call("e", []Value{func() Value {
-				if ToBool(Value(StrictEq(Rv(s, "__l", file+":281"), CConst("Lang", "PSEUDO", file+":281")))) {
+				if ToBool(Value(StrictEq(Rv(s, "__l", file+":284"), CConst("Lang", "PSEUDO", file+":284")))) {
 					return Value("en")
 				}
-				return Rv(s, "__l", file+":281")
-			}()}, file+":281"))
+				return Rv(s, "__l", file+":284")
+			}()}, file+":284"))
 			Echo("\"")
 			Echo(func() Value {
-				if ToBool(Value(StrictEq(Rv(s, "__lang_pick", file+":281"), Rv(s, "__l", file+":281")))) {
+				if ToBool(Value(StrictEq(Rv(s, "__lang_pick", file+":284"), Rv(s, "__l", file+":284")))) {
 					return Value(" selected")
 				}
 				return Value("")
 			}())
 			Echo(">")
-			Echo(Call("e", []Value{Rv(s, "__name", file+":281")}, file+":281"))
+			Echo(Call("e", []Value{Rv(s, "__name", file+":284")}, file+":284"))
 			Echo("</option>\n            ")
 		}
 		Echo("          </select>\n        </div>\n        <p class=\"shell-hint-text\" data-lang-hint>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.hint")}, file+":285"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.hint")}, file+":288"))
 		Echo("</p>\n        <div class=\"shell-btns\" data-lang-reload-row hidden>\n          <button type=\"button\" class=\"btn-plot btn-sm-cc\" data-lang-reload><i class=\"bi bi-arrow-clockwise\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.reload")}, file+":287"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.lang.reload")}, file+":290"))
 		Echo("</button>\n        </div>\n      </fieldset>\n")
 	}
-	if ToBool(Value(ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("dir"))))))) && ToBool(Call("is_file", []Value{Cat(Idx(Rv(s, "__build", file+":291"), Value("dir"), file+":291"), Value("/unit-settings.js"))}, file+":291")))) {
+	if ToBool(Value(ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("dir"))))))) && ToBool(Call("is_file", []Value{Cat(Idx(Rv(s, "__build", file+":294"), Value("dir"), file+":294"), Value("/unit-settings.js"))}, file+":294")))) {
 		Echo("\n      <fieldset data-sec-group=\"language\" class=\"shell-set shell-set-wide\" data-units-set data-units-src=\"")
 		Echo(Call("e", []Value{Cat(func() Value {
 			if t := Idxq(Vq(s, "__build"), Value("url")); t != nil {
 				return t
 			}
 			return Value("")
-		}(), Value("unit-settings.js"))}, file+":293"))
+		}(), Value("unit-settings.js"))}, file+":296"))
 		Echo("\">\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.units.legend")}, file+":294"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.units.legend")}, file+":297"))
 		Echo("</legend>\n        <p class=\"shell-units-global\"><i class=\"bi bi-globe2\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.units.global")}, file+":295"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.units.global")}, file+":298"))
 		Echo("</p>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.units.hint")}, file+":296"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.units.hint")}, file+":299"))
 		Echo("</p>\n        <div data-units-list><p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.units.loading")}, file+":297"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.units.loading")}, file+":300"))
 		Echo("</p></div>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.units.files")}, file+":298"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.units.files")}, file+":301"))
 		Echo("</p>\n      </fieldset>\n")
 	}
 	Echo("\n")
-	if ToBool(Rv(s, "__shell_07", file+":302")) {
+	if ToBool(Rv(s, "__shell_07", file+":305")) {
 		Echo("      ")
 		Echo("      <fieldset data-sec-group=\"other\" class=\"shell-set\" data-hw-set>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.hw.legend")}, file+":306"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.hw.legend")}, file+":309"))
 		Echo("</legend>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"hwNoShare\" data-hw-noshare> <span data-hw-label>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.hw.noshare")}, file+":307"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.hw.noshare")}, file+":310"))
 		Echo("</span></label>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.hw.why")}, file+":308"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.hw.why")}, file+":311"))
 		Echo("</p>\n        <p class=\"shell-hint-text\" data-hw-default></p>\n")
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":313")) {
 			Echo("        <details class=\"shell-hint-text\" data-hw-preview>\n          <summary>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.hw.preview")}, file+":313"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.hw.preview")}, file+":316"))
 			Echo("</summary>\n          <p data-hw-preview-none>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.hw.preview.none")}, file+":314"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.hw.preview.none")}, file+":317"))
 			Echo("</p>\n          <pre data-hw-json hidden style=\"white-space:pre-wrap;max-height:16rem;overflow:auto;font-size:.75rem\"></pre>\n        </details>\n")
 		}
 		Echo("      </fieldset>\n")
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":322")) {
 			Echo("      <fieldset data-sec-group=\"interface\" class=\"shell-set\" data-viewcube-set")
-			Echo(CallV(Rv(s, "__secOrd", file+":320"), []Value{int64(8)}, file+":320"))
+			Echo(CallV(Rv(s, "__secOrd", file+":323"), []Value{int64(8)}, file+":323"))
 			Echo(">\n        <legend>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.legend")}, file+":321"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.legend")}, file+":324"))
 			Echo("</legend>\n        <div class=\"shell-seg\" role=\"radiogroup\" aria-label=\"")
-			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.legend")}, file+":322"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.legend")}, file+":325"))
 			Echo("\">\n          <label><input type=\"radio\" name=\"viewcubeAt\" value=\"top\" data-viewcube-at> <i class=\"bi bi-arrow-up-right-square\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.top")}, file+":323"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.top")}, file+":326"))
 			Echo("</label>\n          <label><input type=\"radio\" name=\"viewcubeAt\" value=\"bottom\" data-viewcube-at> <i class=\"bi bi-arrow-down-right-square\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.bottom")}, file+":324"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.bottom")}, file+":327"))
 			Echo("</label>\n        </div>\n        <p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.hint")}, file+":326"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.viewcube.hint")}, file+":329"))
 			Echo("</p>\n      </fieldset>\n")
 		}
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":332")) {
 			Echo("      <fieldset data-sec-group=\"interface\" class=\"shell-set\" data-crosshair-set")
-			Echo(CallV(Rv(s, "__secOrd", file+":330"), []Value{int64(7)}, file+":330"))
+			Echo(CallV(Rv(s, "__secOrd", file+":333"), []Value{int64(7)}, file+":333"))
 			Echo(">\n        <legend>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.crosshair.legend")}, file+":331"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.crosshair.legend")}, file+":334"))
 			Echo("</legend>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"crosshairAll\" data-crosshair-all> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.crosshair.all")}, file+":332"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.crosshair.all")}, file+":335"))
 			Echo("</label>\n        <p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.crosshair.hint")}, file+":333"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.crosshair.hint")}, file+":336"))
 			Echo("</p>\n      </fieldset>\n")
 		}
 		Echo("      <fieldset data-sec-group=\"other\" class=\"shell-set\" data-starttips-set>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.starttips.legend")}, file+":337"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.starttips.legend")}, file+":340"))
 		Echo("</legend>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"startTips\" data-start-tips> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.starttips.all")}, file+":338"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.starttips.all")}, file+":341"))
 		Echo("</label>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.starttips.hint")}, file+":339"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.starttips.hint")}, file+":342"))
 		Echo("</p>\n      </fieldset>\n      <fieldset data-sec-group=\"other\" class=\"shell-set\" data-tours-set>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.tours.legend")}, file+":342"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.tours.legend")}, file+":345"))
 		Echo("</legend>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"toursAll\" data-tours-all> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.tours.all")}, file+":343"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.tours.all")}, file+":346"))
 		Echo("</label>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.tours.hint")}, file+":344"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.tours.hint")}, file+":347"))
 		Echo("</p>\n      </fieldset>\n")
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":349")) {
 			Echo("      <fieldset data-sec-group=\"other\" class=\"shell-set\" data-hidden-set>\n        <legend>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.legend")}, file+":348"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.legend")}, file+":351"))
 			Echo("</legend>\n        <p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.lede")}, file+":349"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.lede")}, file+":352"))
 			Echo("</p>\n        <ul class=\"shell-hidden-list\" data-hidden-list></ul>\n        <p class=\"shell-hint-text\" data-hidden-none hidden>")
-			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.none")}, file+":351"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.none")}, file+":354"))
 			Echo("</p>\n        <div><button type=\"button\" class=\"btn-line btn-sm-cc\" data-hidden-all hidden><i class=\"bi bi-arrow-counterclockwise\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.all")}, file+":352"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.hidden.all")}, file+":355"))
 			Echo("</button></div>\n      </fieldset>\n")
 		}
 		Echo("\n")
 	}
 	Echo("      <fieldset data-sec-group=\"interface\" class=\"shell-set\"")
-	Echo(CallV(Rv(s, "__secOrd", file+":357"), []Value{int64(6)}, file+":357"))
+	Echo(CallV(Rv(s, "__secOrd", file+":360"), []Value{int64(6)}, file+":360"))
 	Echo(">\n        <legend>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.screen")}, file+":358"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.screen")}, file+":361"))
 	Echo("</legend>\n        <div class=\"shell-row\">\n          <label for=\"shell-screen\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.screen.label"), Rv(s, "__an", file+":360")}, file+":360"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.screen.label"), Rv(s, "__an", file+":363")}, file+":363"))
 	Echo("</label>\n          <select id=\"shell-screen\" class=\"select-cc\" name=\"screen\">\n            <option value=\"normal\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.screen.now.normal")}, file+":362"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.screen.now.normal")}, file+":365"))
 	Echo("</option>\n            <option value=\"full\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.screen.now.full")}, file+":363"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.screen.now.full")}, file+":366"))
 	Echo("</option>\n            <option value=\"autohide\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.screen.now.autohide")}, file+":364"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.screen.now.autohide")}, file+":367"))
 	Echo("</option>\n          </select>\n        </div>\n        <p class=\"shell-hint-text\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.screen.hint")}, file+":367"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.screen.hint")}, file+":370"))
 	Echo("</p>\n      </fieldset>\n\n      <fieldset data-sec-group=\"interface\" class=\"shell-set\" data-tb-set")
-	Echo(CallV(Rv(s, "__secOrd", file+":370"), []Value{int64(4)}, file+":370"))
+	Echo(CallV(Rv(s, "__secOrd", file+":373"), []Value{int64(4)}, file+":373"))
 	Echo(">\n        <legend>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb")}, file+":371"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb")}, file+":374"))
 	Echo("</legend>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-tbbtn\"><h3 class=\"shell-group-h\" id=\"shell-grp-tbbtn\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.group.tb.buttons")}, file+":372"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.group.tb.buttons")}, file+":375"))
 	Echo("</h3>\n        <div class=\"shell-seg\" role=\"radiogroup\" aria-label=\"")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.buttons")}, file+":373"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.buttons")}, file+":376"))
 	Echo("\">\n          <label><input type=\"radio\" name=\"tb\" value=\"both\"> <i class=\"bi bi-card-text\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.both")}, file+":374"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.both")}, file+":377"))
 	Echo("</label>\n          <label><input type=\"radio\" name=\"tb\" value=\"icons\"> <i class=\"bi bi-grid-3x2-gap\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.icons")}, file+":375"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.icons")}, file+":378"))
 	Echo("</label>\n          <label><input type=\"radio\" name=\"tb\" value=\"labels\"> <i class=\"bi bi-fonts\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.labels")}, file+":376"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.labels")}, file+":379"))
 	Echo("</label>\n        </div>\n        <label class=\"shell-check\" data-tb-groups-row><input type=\"checkbox\" name=\"tbGroups\"> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.groups")}, file+":378"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.groups")}, file+":381"))
 	Echo("</label>\n        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-tbrows\"><h3 class=\"shell-group-h\" id=\"shell-grp-tbrows\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.group.tb.rows")}, file+":380"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.group.tb.rows")}, file+":383"))
 	Echo("</h3>\n        ")
-	if ToBool(Rv(s, "__shell_07", file+":381")) {
+	if ToBool(Rv(s, "__shell_07", file+":384")) {
 		Echo("        <div data-tb-rows-row>\n          <p class=\"shell-hint-text mb-1\" id=\"shell-tb-rows-l\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows")}, file+":383"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows")}, file+":386"))
 		Echo("</p>\n          <div class=\"shell-seg\" role=\"radiogroup\" aria-labelledby=\"shell-tb-rows-l\">\n            <label><input type=\"radio\" name=\"tbRows\" value=\"wrap\"> <i class=\"bi bi-text-wrap\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.wrap")}, file+":385"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.wrap")}, file+":388"))
 		Echo("</label>\n            <label><input type=\"radio\" name=\"tbRows\" value=\"2\"> <i class=\"bi bi-layout-split\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.2")}, file+":386"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.2")}, file+":389"))
 		Echo("</label>\n            <label><input type=\"radio\" name=\"tbRows\" value=\"1\"> <i class=\"bi bi-distribute-vertical\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.1")}, file+":387"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.1")}, file+":390"))
 		Echo("</label>\n            ")
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":391")) {
 			Echo("            <label><input type=\"radio\" name=\"tbRows\" value=\"auto\"> <i class=\"bi bi-magic\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.auto")}, file+":389"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.auto")}, file+":392"))
 			Echo("</label>\n            ")
 		}
 		Echo("          </div>\n          <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.hint")}, file+":392"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.hint")}, file+":395"))
 		Echo("</p>\n          ")
-		if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+		if ToBool(Rv(s, "__setShip", file+":396")) {
 			Echo("<p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.auto.hint")}, file+":393"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.rows.auto.hint")}, file+":396"))
 			Echo("</p>")
 		}
 		Echo("        </div>\n        ")
 	}
 	Echo("        <div data-tb-touch-row hidden>\n          <p class=\"shell-hint-text mb-1\" id=\"shell-tb-touch-l\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.touch")}, file+":397"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.touch")}, file+":400"))
 	Echo("</p>\n          <div class=\"shell-seg\" role=\"radiogroup\" aria-labelledby=\"shell-tb-touch-l\">\n            <label><input type=\"radio\" name=\"tbTouch\" value=\"row\"> <i class=\"bi bi-arrow-left-right\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.touch.row")}, file+":399"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.touch.row")}, file+":402"))
 	Echo("</label>\n            <label><input type=\"radio\" name=\"tbTouch\" value=\"wrap\"> <i class=\"bi bi-text-wrap\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.touch.wrap")}, file+":400"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.touch.wrap")}, file+":403"))
 	Echo("</label>\n          </div>\n        </div>\n        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-tbarr\"><h3 class=\"shell-group-h\" id=\"shell-grp-tbarr\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.group.tb.arrange")}, file+":404"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.group.tb.arrange")}, file+":407"))
 	Echo("</h3>\n        <div class=\"shell-btns\">\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-tb-arrange><i class=\"bi bi-arrows-move\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.arrange")}, file+":406"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.arrange")}, file+":409"))
 	Echo("</button>\n          <button type=\"button\" class=\"btn-line btn-sm-cc\" data-tb-order-reset>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.original")}, file+":407"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.original")}, file+":410"))
 	Echo("</button>\n        </div>\n        <p class=\"shell-hint-text\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.hint")}, file+":409"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.hint")}, file+":412"))
 	Echo("</p>\n        ")
-	if ToBool(Rv(s, "__shell_ui", file+":410")) {
+	if ToBool(Rv(s, "__shell_ui", file+":413")) {
 		Echo("        <label class=\"shell-check\"><input type=\"checkbox\" name=\"tbLock\" data-tb-lock> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.lock")}, file+":411"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.lock")}, file+":414"))
 		Echo("</label>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.menu_hint")}, file+":412"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.tb.menu_hint")}, file+":415"))
 		Echo("</p>\n        ")
 	}
 	Echo("        </section>\n      </fieldset>\n\n      ")
-	if ToBool(Rv(s, "__shell_ui", file+":417")) {
+	if ToBool(Rv(s, "__shell_ui", file+":420")) {
 		Echo("      <fieldset data-sec-group=\"input\" class=\"shell-set\" data-pen-set hidden>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.title")}, file+":419"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.title")}, file+":422"))
 		Echo("</legend>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"penPalm\" data-pen=\"palm\"> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.palm")}, file+":420"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.palm")}, file+":423"))
 		Echo("</label>\n        <p class=\"shell-hint-text mb-1\" id=\"shell-pen-fingers-l\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.fingers")}, file+":421"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.fingers")}, file+":424"))
 		Echo("</p>\n        <div class=\"shell-seg\" role=\"radiogroup\" aria-labelledby=\"shell-pen-fingers-l\">\n          <label><input type=\"radio\" name=\"penFingers\" value=\"draw\" data-pen=\"fingers\"> <i class=\"bi bi-hand-index\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.fingers.draw")}, file+":423"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.fingers.draw")}, file+":426"))
 		Echo("</label>\n          <label><input type=\"radio\" name=\"penFingers\" value=\"view\" data-pen=\"fingers\"> <i class=\"bi bi-arrows-move\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.fingers.view")}, file+":424"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.fingers.view")}, file+":427"))
 		Echo("</label>\n        </div>\n        ")
-		_ = s.Set("__dev", SCall("AppBuilds", "devices", []Value{Rv(s, "__build", file+":426")}, file+":426"))
+		_ = s.Set("__dev", SCall("AppBuilds", "devices", []Value{Rv(s, "__build", file+":429")}, file+":429"))
 		Echo("        <div data-pen-own")
 		Echo(func() Value {
-			if ToBool(Rv(s, "__dev", file+":427")) {
+			if ToBool(Rv(s, "__dev", file+":430")) {
 				return Value(" hidden")
 			}
 			return Value("")
 		}())
 		Echo(">\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"penTaps\" data-pen=\"taps\"> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.taps")}, file+":428"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.taps")}, file+":431"))
 		Echo("</label>\n        <div class=\"shell-row\">\n          <label for=\"shell-pen-side\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.side")}, file+":430"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.side")}, file+":433"))
 		Echo("</label>\n          <select id=\"shell-pen-side\" class=\"select-cc\" name=\"penSide\" data-pen=\"side\">\n            <option value=\"app\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.app.side")}, file+":432"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.app.side")}, file+":435"))
 		Echo("</option>\n            <option value=\"undo\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.undo")}, file+":433"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.undo")}, file+":436"))
 		Echo("</option>\n            <option value=\"redo\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.redo")}, file+":434"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.redo")}, file+":437"))
 		Echo("</option>\n          </select>\n        </div>\n        <div class=\"shell-row\">\n          <label for=\"shell-pen-eraser\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.eraser")}, file+":438"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.eraser")}, file+":441"))
 		Echo("</label>\n          <select id=\"shell-pen-eraser\" class=\"select-cc\" name=\"penEraser\" data-pen=\"eraser\">\n            <option value=\"app\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.app.eraser")}, file+":440"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.app.eraser")}, file+":443"))
 		Echo("</option>\n            <option value=\"undo\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.undo")}, file+":441"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.undo")}, file+":444"))
 		Echo("</option>\n            <option value=\"redo\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.redo")}, file+":442"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.redo")}, file+":445"))
 		Echo("</option>\n          </select>\n        </div>\n        </div>\n        ")
-		if ToBool(Rv(s, "__dev", file+":446")) {
+		if ToBool(Rv(s, "__dev", file+":449")) {
 			Echo("<p class=\"shell-hint-text\">")
-			Echo(SCall("Lang", "e", []Value{Value("shell.dev.pen.moved")}, file+":446"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.dev.pen.moved")}, file+":449"))
 			Echo("</p>")
 		}
 		Echo("        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.pen.hint")}, file+":447"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.pen.hint")}, file+":450"))
 		Echo("</p>\n      </fieldset>\n      ")
 	}
 	Echo("\n      ")
-	if ToBool(SCall("AppBuilds", "devices", []Value{Rv(s, "__build", file+":451")}, file+":451")) {
+	if ToBool(SCall("AppBuilds", "devices", []Value{Rv(s, "__build", file+":454")}, file+":454")) {
 		Echo("      <fieldset data-sec-group=\"")
 		Echo(func() Value {
-			if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__build"), Value("is_dev"))))))) {
+			if ToBool(Rv(s, "__setShip", file+":455")) {
 				return Value("input")
 			}
 			return Value("other")
 		}())
 		Echo("\" class=\"shell-set shell-set-wide\" data-dev-set>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.dev.legend")}, file+":453"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.dev.legend")}, file+":456"))
 		Echo("</legend>\n        <div data-dev-settings><p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.input.loading")}, file+":454"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.input.loading")}, file+":457"))
 		Echo("</p></div>\n      </fieldset>\n      ")
 	}
 	Echo("\n      ")
-	if ToBool(Call("in_array", []Value{Value("access"), SCall("AppBuilds", "extras", []Value{Rv(s, "__build", file+":458")}, file+":458"), Value(true)}, file+":458")) {
+	if ToBool(Call("in_array", []Value{Value("access"), SCall("AppBuilds", "extras", []Value{Rv(s, "__build", file+":461")}, file+":461"), Value(true)}, file+":461")) {
 		Echo("      <fieldset data-sec-group=\"input\" class=\"shell-set\" data-access-set>\n        <legend>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.access.legend")}, file+":460"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.access.legend")}, file+":463"))
 		Echo("</legend>\n        <div data-access-settings><p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.input.loading")}, file+":461"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.input.loading")}, file+":464"))
 		Echo("</p></div>\n      </fieldset>\n      ")
 	}
 	Echo("\n      <fieldset data-sec-group=\"interface\" class=\"shell-set\" data-sizes-set")
-	Echo(CallV(Rv(s, "__secOrd", file+":465"), []Value{int64(5)}, file+":465"))
+	Echo(CallV(Rv(s, "__secOrd", file+":468"), []Value{int64(5)}, file+":468"))
 	Echo(">\n        <legend>")
 	Echo(SCall("Lang", "e", []Value{func() Value {
-		if ToBool(Rv(s, "__shell_ui", file+":466")) {
+		if ToBool(Rv(s, "__shell_ui", file+":469")) {
 			return Value("shell.settings.sizes")
 		}
 		return Value("shell.settings.panels")
-	}()}, file+":466"))
+	}()}, file+":469"))
 	Echo("</legend>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-szsize\"><h3 class=\"shell-group-h\" id=\"shell-grp-szsize\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.group.sz.text")}, file+":467"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.group.sz.text")}, file+":470"))
 	Echo("</h3>\n        ")
-	if ToBool(Rv(s, "__shell_ui", file+":468")) {
+	if ToBool(Rv(s, "__shell_ui", file+":471")) {
 		Echo("        <div class=\"shell-row\">\n          <label for=\"shell-ui\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.ui")}, file+":470"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.ui")}, file+":473"))
 		Echo("</label>\n          <select id=\"shell-ui\" class=\"select-cc\" name=\"ui\" data-ui-size>\n            ")
-		for _, kv7 := range Iter(Arr(Item{0, nil, Value("0.8")}, Item{0, nil, Value("0.9")}, Item{0, nil, Value("1")}, Item{0, nil, Value("1.1")}, Item{0, nil, Value("1.2")}, Item{0, nil, Value("1.3")}, Item{0, nil, Value("1.4")}), file+":472") {
+		for _, kv7 := range Iter(Arr(Item{0, nil, Value("0.8")}, Item{0, nil, Value("0.9")}, Item{0, nil, Value("1")}, Item{0, nil, Value("1.1")}, Item{0, nil, Value("1.2")}, Item{0, nil, Value("1.3")}, Item{0, nil, Value("1.4")}), file+":475") {
 			_ = s.Set("__u", kv7.V)
-			_ = s.Set("__pct", Value(ToInt(Call("round", []Value{Mul(Value(ToFloat(Rv(s, "__u", file+":472"))), int64(100))}, file+":472"))))
+			_ = s.Set("__pct", Value(ToInt(Call("round", []Value{Mul(Value(ToFloat(Rv(s, "__u", file+":475"))), int64(100))}, file+":475"))))
 			Echo("              <option value=\"")
-			Echo(Rv(s, "__u", file+":473"))
+			Echo(Rv(s, "__u", file+":476"))
 			Echo("\">")
 			Echo(SCall("Lang", "e", []Value{func() Value {
-				if ToBool(Value(StrictEq(Rv(s, "__u", file+":473"), Value("1")))) {
+				if ToBool(Value(StrictEq(Rv(s, "__u", file+":476"), Value("1")))) {
 					return Value("shell.settings.ui.normal")
 				}
 				return Value("shell.settings.ui.pct")
-			}(), Arr(Item{1, Value("pct"), Rv(s, "__pct", file+":473")})}, file+":473"))
+			}(), Arr(Item{1, Value("pct"), Rv(s, "__pct", file+":476")})}, file+":476"))
 			Echo("</option>\n            ")
 		}
 		Echo("          </select>\n        </div>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.ui.hint"), Rv(s, "__an", file+":477")}, file+":477"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.ui.hint"), Rv(s, "__an", file+":480")}, file+":480"))
 		Echo("</p>\n        ")
 	}
 	Echo("        ")
-	if ToBool(Rv(s, "__shell_07", file+":479")) {
+	if ToBool(Rv(s, "__shell_07", file+":482")) {
 		Echo("        <div class=\"shell-row\">\n          <label for=\"shell-density\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density")}, file+":481"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density")}, file+":484"))
 		Echo("</label>\n          <select id=\"shell-density\" class=\"select-cc\" name=\"density\" data-density>\n            <option value=\"comfortable\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density.comfortable")}, file+":483"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density.comfortable")}, file+":486"))
 		Echo("</option>\n            <option value=\"compact\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density.compact")}, file+":484"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density.compact")}, file+":487"))
 		Echo("</option>\n          </select>\n        </div>\n        <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density.hint"), Rv(s, "__an", file+":487")}, file+":487"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.density.hint"), Rv(s, "__an", file+":490")}, file+":490"))
 		Echo("</p>\n        ")
 	}
 	Echo("        <div class=\"shell-row\">\n          <label for=\"shell-zoom\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.zoom")}, file+":490"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.zoom")}, file+":493"))
 	Echo("</label>\n          <select id=\"shell-zoom\" class=\"select-cc\" name=\"zoom\">\n            ")
-	for _, kv8 := range Iter(Arr(Item{1, Value("0.75"), Value("tiny")}, Item{1, Value("0.85"), Value("small")}, Item{1, Value("0.92"), Value("compact")}, Item{1, Value("1"), Value("normal")}, Item{1, Value("1.1"), Value("large")}, Item{1, Value("1.25"), Value("larger")}, Item{1, Value("1.4"), Value("largest")}), file+":492") {
+	for _, kv8 := range Iter(Arr(Item{1, Value("0.75"), Value("tiny")}, Item{1, Value("0.85"), Value("small")}, Item{1, Value("0.92"), Value("compact")}, Item{1, Value("1"), Value("normal")}, Item{1, Value("1.1"), Value("large")}, Item{1, Value("1.25"), Value("larger")}, Item{1, Value("1.4"), Value("largest")}), file+":495") {
 		_ = s.Set("__z", kv8.K)
 		_ = s.Set("__zk", kv8.V)
 		Echo("              <option value=\"")
-		Echo(Rv(s, "__z", file+":493"))
+		Echo(Rv(s, "__z", file+":496"))
 		Echo("\">")
-		Echo(SCall("Lang", "e", []Value{Cat(Value("shell.settings.zoom."), Rv(s, "__zk", file+":493")), Arr(Item{1, Value("pct"), Value(ToInt(Call("round", []Value{Mul(Value(ToFloat(Rv(s, "__z", file+":493"))), int64(100))}, file+":493")))})}, file+":493"))
+		Echo(SCall("Lang", "e", []Value{Cat(Value("shell.settings.zoom."), Rv(s, "__zk", file+":496")), Arr(Item{1, Value("pct"), Value(ToInt(Call("round", []Value{Mul(Value(ToFloat(Rv(s, "__z", file+":496"))), int64(100))}, file+":496")))})}, file+":496"))
 		Echo("</option>\n            ")
 	}
 	Echo("          </select>\n        </div>\n        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-szpanel\"><h3 class=\"shell-group-h\" id=\"shell-grp-szpanel\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.group.sz.panels")}, file+":498"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.group.sz.panels")}, file+":501"))
 	Echo("</h3>\n        <div class=\"shell-row\">\n          <label for=\"shell-left\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.left")}, file+":500"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.left")}, file+":503"))
 	Echo("</label>\n          <span class=\"shell-range\"><input type=\"range\" id=\"shell-left\" name=\"left\" min=\"10\" max=\"40\" step=\"0.5\"><output for=\"shell-left\" class=\"tabular\" data-out=\"left\"></output></span>\n        </div>\n        <div class=\"shell-row\">\n          <label for=\"shell-right\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.right")}, file+":504"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.right")}, file+":507"))
 	Echo("</label>\n          <span class=\"shell-range\"><input type=\"range\" id=\"shell-right\" name=\"right\" min=\"10\" max=\"40\" step=\"0.5\"><output for=\"shell-right\" class=\"tabular\" data-out=\"right\"></output></span>\n        </div>\n        <p class=\"shell-hint-text\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.width.hint")}, file+":507"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.width.hint")}, file+":510"))
 	Echo("</p>\n        ")
-	if ToBool(Rv(s, "__shell_07", file+":508")) {
+	if ToBool(Rv(s, "__shell_07", file+":511")) {
 		Echo("        <p class=\"shell-hint-text\" data-wide-only hidden>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.wide_only")}, file+":509"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.wide_only")}, file+":512"))
 		Echo("</p>\n        ")
 	}
 	Echo("        ")
-	if ToBool(Rv(s, "__panels", file+":511")) {
+	if ToBool(Rv(s, "__panels", file+":514")) {
 		Echo("          <div class=\"shell-row\" data-panels-row>\n            <span>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels")}, file+":513"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels")}, file+":516"))
 		Echo("</span>\n            <span class=\"shell-btns\">\n              <button type=\"button\" class=\"btn-line btn-sm-cc\" data-panels-reset><i class=\"bi bi-arrow-counterclockwise\" aria-hidden=\"true\"></i> ")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels.reset")}, file+":515"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels.reset")}, file+":518"))
 		Echo("</button>\n              ")
-		if ToBool(Call("in_array", []Value{Value("window"), Rv(s, "__panels", file+":516"), Value(true)}, file+":516")) {
+		if ToBool(Call("in_array", []Value{Value("window"), Rv(s, "__panels", file+":519"), Value(true)}, file+":519")) {
 			Echo("                <button type=\"button\" class=\"btn-line btn-sm-cc\" data-panels-window><i class=\"bi bi-window-split\" aria-hidden=\"true\"></i> ")
-			Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels.window")}, file+":517"))
+			Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels.window")}, file+":520"))
 			Echo("</button>\n              ")
 		}
 		Echo("            </span>\n          </div>\n          <p class=\"shell-hint-text\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels.hint")}, file+":521"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.panels.hint")}, file+":524"))
 		Echo("</p>\n        ")
 	}
 	Echo("        </section>\n        <section class=\"shell-group\" aria-labelledby=\"shell-grp-szbeh\"><h3 class=\"shell-group-h\" id=\"shell-grp-szbeh\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.group.sz.behaviour")}, file+":524"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.group.sz.behaviour")}, file+":527"))
 	Echo("</h3>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"tips\"> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tips")}, file+":525"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.tips")}, file+":528"))
 	Echo("</label>\n        <label class=\"shell-check\"><input type=\"checkbox\" name=\"autofocus\"> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.autofocus")}, file+":526"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.autofocus")}, file+":529"))
 	Echo("</label>\n        <p class=\"shell-hint-text\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.autofocus.hint")}, file+":527"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.autofocus.hint")}, file+":530"))
 	Echo("</p>\n        </section>\n      </fieldset>\n\n      <fieldset class=\"shell-set shell-set-wide\" data-addons-set hidden>\n        <legend>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.addons")}, file+":532"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.addons")}, file+":535"))
 	Echo("</legend>\n        <ul class=\"shell-addons\" data-addons-list></ul>\n        <p class=\"shell-hint-text\" data-addons-none hidden>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.addons.none"), Rv(s, "__an", file+":534")}, file+":534"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.addons.none"), Rv(s, "__an", file+":537")}, file+":537"))
 	Echo("</p>\n        <p class=\"shell-hint-text\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.addons.hint"), Rv(s, "__an", file+":535")}, file+":535"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.addons.hint"), Rv(s, "__an", file+":538")}, file+":538"))
 	Echo("</p>\n        ")
 	Echo("        <p class=\"shell-acc-actions\"><a class=\"btn btn-sm btn-primary\" href=\"")
 	Echo(Call("e", []Value{Cat(Cat(func() Value {
-		if ToBool(Call("function_exists", []Value{Value("devshell_app")}, file+":538")) {
+		if ToBool(Call("function_exists", []Value{Value("devshell_app")}, file+":541")) {
 			return Value("https://getcadcraft.com")
 		}
-		return Call("rtrim", []Value{Call("url", []Value{Value("/")}, file+":538"), Value("/")}, file+":538")
+		return Call("rtrim", []Value{Call("url", []Value{Value("/")}, file+":541"), Value("/")}, file+":541")
 	}(), Value("/library/addons?app=")), func() Value {
-		if t := SCall("RoadmapCatalog", "keyForSlug", []Value{Idx(Rv(s, "app", file+":538"), Value("slug"), file+":538")}, file+":538"); t != nil {
+		if t := SCall("RoadmapCatalog", "keyForSlug", []Value{Idx(Rv(s, "app", file+":541"), Value("slug"), file+":541")}, file+":541"); t != nil {
 			return t
 		}
-		return Idx(Rv(s, "app", file+":538"), Value("slug"), file+":538")
-	}())}, file+":538"))
+		return Idx(Rv(s, "app", file+":541"), Value("slug"), file+":541")
+	}())}, file+":541"))
 	Echo("\" target=\"_blank\" rel=\"noopener\"><i class=\"bi bi-box-arrow-up-right\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.addons.library")}, file+":538"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.addons.library")}, file+":541"))
 	Echo("</a></p>\n        <p class=\"shell-hint-text shell-addon-dev\" data-addons-dev hidden>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.addons.dev")}, file+":539"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.addons.dev")}, file+":542"))
 	Echo("</p>\n      </fieldset>\n      <fieldset class=\"shell-set shell-set-wide\" data-addons-account-set hidden></fieldset>\n      ")
-	if ToBool(Value(!ToBool(Rv(s, "__shell_07", file+":542")))) {
+	if ToBool(Value(!ToBool(Rv(s, "__shell_07", file+":545")))) {
 		Echo("      <p class=\"shell-hint-text\" data-wide-only hidden>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.settings.wide_only")}, file+":543"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.settings.wide_only")}, file+":546"))
 		Echo("</p>\n      ")
 	}
 	Echo("      </section>\n    </div>\n    <div class=\"shell-dlg-foot\">\n      <button type=\"button\" class=\"btn-line btn-sm-cc\" data-settings-reset>")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.reset"), Rv(s, "__an", file+":548")}, file+":548"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.reset"), Rv(s, "__an", file+":551")}, file+":551"))
 	Echo("</button>\n      <button type=\"submit\" class=\"btn-plot btn-sm-cc\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.settings.done")}, file+":549"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.settings.done")}, file+":552"))
 	Echo("</button>\n    </div>\n  </form>\n</dialog>\n")
 	return int64(1)
 }

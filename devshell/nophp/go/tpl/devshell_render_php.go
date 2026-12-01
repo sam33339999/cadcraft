@@ -5,7 +5,7 @@ package tpl
 import . "cadcraft/nophp/php"
 
 func init() {
-	Register("devshell/render.php", "110acb7a7515a095177cfd2afa65d25b9d317c508ef41ac632f3a2a9883ae43e", tpl_devshell_render_php)
+	Register("devshell/render.php", "8359ece3732b283e2ab93e95eec793ba83d82bff9388ab20d3aa2c36747e97a4", tpl_devshell_render_php)
 }
 
 func tpl_devshell_render_php(s *Scope, file string) Value {
@@ -381,6 +381,12 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 		}
 		return Value("red")
 	}()}, file+":194"))
+	Echo(func() Value {
+		if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":194"), Value("is_dev"), file+":194")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":194"))), Value("0.12.1"), Value(">=")}, file+":194")))) {
+			return Value(" shell-lab")
+		}
+		return Value("")
+	}())
 	Echo("\">\n")
 	if ToBool(Value(ToBool(Rv(s, "__relDefaults", file+":195")) && ToBool(Call("is_file", []Value{Cat(Value(dir), Value("/site/core/components/app-splash.inc"))}, file+":195")))) {
 		if ToBool(Value(!ToBool(Call("function_exists", []Value{Value("env")}, file+":196")))) {
@@ -507,7 +513,7 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 		Echo(Rv(s, "R", file+":245"))
 		Echo("assets/js/app-phone.js\" defer></script>\n")
 	}
-	if ToBool(Idx(Rv(s, "__build", file+":247"), Value("is_dev"), file+":247")) {
+	if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":247"), Value("is_dev"), file+":247")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":247"))), Value("0.12.1"), Value(">=")}, file+":247")))) {
 		Echo("<script src=\"")
 		Echo(Rv(s, "R", file+":248"))
 		Echo("assets/js/app-crosshair.js\" defer></script>\n<script type=\"module\" src=\"")
@@ -533,7 +539,7 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 	}
 	if ToBool(s.Set("__input", SCall("AppBuilds", "input", []Value{Rv(s, "__build", file+":260")}, file+":260"))) {
 		Echo("<script type=\"application/json\" id=\"cc-input\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":261"), Value("slug"), file+":261")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":261"), Value("name"), file+":261")}, Item{1, Value("registry"), Rv(s, "__input", file+":261")})}, file+":261"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":261"), Value("slug"), file+":261")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":261"), Value("name"), file+":261")}, Item{1, Value("registry"), Rv(s, "__input", file+":261")}, Item{1, Value("lab"), Value(ToBool(Idx(Rv(s, "__build", file+":261"), Value("is_dev"), file+":261")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":261"))), Value("0.12.1"), Value(">=")}, file+":261")))})}, file+":261"))
 		Echo("</script>\n<script type=\"module\" src=\"")
 		Echo(Rv(s, "R", file+":262"))
 		Echo("assets/js/app-input-ui.js\"></script>\n")
@@ -548,7 +554,7 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 	if ToBool(SCall("AppBuilds", "problems", []Value{Rv(s, "__build", file+":268")}, file+":268")) {
 		Echo("<script type=\"application/json\" id=\"cc-problems\">")
 		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":269"), Value("slug"), file+":269")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":269"), Value("name"), file+":269")}, Item{1, Value("panel"), func() Value {
-			if ToBool(Idx(Rv(s, "__build", file+":269"), Value("is_dev"), file+":269")) {
+			if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":269"), Value("is_dev"), file+":269")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":269"))), Value("0.12.1"), Value(">=")}, file+":269")))) {
 				return int64(2)
 			}
 			return int64(1)
@@ -574,10 +580,15 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":277"), Value("slug"), file+":277")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":277"), Value("name"), file+":277")}, Item{1, Value("build"), Idx(Rv(s, "__build", file+":277"), Value("url"), file+":277")}, Item{1, Value("bundled"), Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":277"), Value("/addons/index.json"))}, file+":277")}, Item{1, Value("apiVersion"), func() Value {
 			if ToBool(SCall("AppBuilds", "problems", []Value{Rv(s, "__build", file+":278")}, file+":278")) {
 				return func() Value {
-					if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":278"), Value("is_dev"), file+":278")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":278"))), Value("0.9"), Value(">=")}, file+":278")))) {
-						return Value("1.4")
+					if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":278"), Value("is_dev"), file+":278")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":278"))), Value("0.12.1"), Value(">=")}, file+":278")))) {
+						return Value("1.5")
 					}
-					return Value("1.3")
+					return func() Value {
+						if ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":278"))), Value("0.9"), Value(">=")}, file+":278")) {
+							return Value("1.4")
+						}
+						return Value("1.3")
+					}()
 				}()
 			}
 			return Value("1.0")
