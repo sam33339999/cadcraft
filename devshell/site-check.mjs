@@ -15,7 +15,7 @@
  *   --fix      download the shell files and built-in layouts the clone does not have at all. Never overwrites a file and
  *              never touches render.php / stubs.php: what they print is for a person to port (the report says where).
  *
- * A file that differs is also held against upstream's snapshot (git `main`): "site is newer" = the site changed it after
+ * A file that differs is also held against upstream's snapshot (git `main`, else `origin/main`): "site is newer" = the site changed it after
  * the snapshot; "changed here" = the site still serves the snapshot and this clone changed it.
  * Differences explained in devshell/site-check.known.json are listed as known; anything else makes the exit code 1.
  * The local page is the browser edition's index.html, packed for the check by edition.mjs into a temporary folder (CC_RENDER as
@@ -116,7 +116,9 @@ function setDiff(cat, a, b, label) {   // a = online, b = local
   for (const x of [...a].filter((x) => !b.has(x)).sort()) item(cat, 'online:' + x, `${label} only online: ${x}`);
   for (const x of [...b].filter((x) => !a.has(x)).sort()) item(cat, 'local:' + x, `${label} only here: ${x}`);
 }
-const gitMain = (rel) => { try { return execFileSync('git', ['show', `main:${rel}`], { cwd: ROOT, maxBuffer: 64 << 20 }); } catch { return null; } };
+// upstream's snapshot: the branch that mirrors it, `main`, or `origin/main` in a clone that has only dev checked out
+const UPSTREAM = ['main', 'origin/main'].find((r) => spawnSync('git', ['rev-parse', '--verify', '--quiet', r + '^{commit}'], { cwd: ROOT }).status === 0) || null;
+const gitMain = (rel) => { if (!UPSTREAM) return null; try { return execFileSync('git', ['show', `${UPSTREAM}:${rel}`], { cwd: ROOT, maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } };
 
 // ------------------------------------------------------------------ 1. the two pages
 
@@ -211,7 +213,7 @@ files.forEach((f, i) => {
   const pin = (b) => b.toString('latin1').replace(/(\/assets\/vendor\/[\w.-]+\/)(current|\d+(?:\.\d+)+)\//g, '$1V/');
   if (pin(local) === pin(remote)) { same++; pinned.push(f.rel); return; }
   const snap = gitMain(f.rel);
-  const who = !snap ? 'not in upstream main' : snap.equals(remote) ? 'changed here (the site still serves upstream\'s)' : snap.equals(local) ? 'site is newer than upstream\'s snapshot' : 'differs from the site and from upstream';
+  const who = !UPSTREAM ? 'differs (no main or origin/main here to tell whose change it is)' : !snap ? `not in upstream (${UPSTREAM})` : snap.equals(remote) ? 'changed here (the site still serves upstream\'s)' : snap.equals(local) ? 'site is newer than upstream\'s snapshot' : 'differs from the site and from upstream';
   if (snap && snap.equals(remote)) { ours.push(f.rel); return; }   // this clone's own change: the site still serves upstream's file
   item('files', 'differs:' + f.rel, `${f.rel}: ${who} (${local.length} → ${remote.length} bytes)`);
 });
