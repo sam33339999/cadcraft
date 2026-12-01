@@ -1,0 +1,179 @@
+name: Web release
+
+# Builds the browser edition for a Web OS window (integrations/file-manager-bridge/WEBOS.md) and packs it as
+# cadcraft-web-<version>.zip with integrations/file-manager-bridge/package-webos.sh: one top folder cadcraft-web-<version>/
+# holding the browser edition (devshell/edition.mjs, rendered without PHP) with cc-bridge-webos.js loaded first in
+# index.html. Every path is relative, so the folder's contents work from /cadcraft/.
+#
+# - Push a tag `web-v<version>` (e.g. `web-v0.12.1-webos.1`): builds the zip and publishes it as a GitHub release of that
+#   tag, with its SHA-256. <version> starts with CadCraft's own version (Makefile VERSION).
+# - Run it by hand (Actions › Web release › Run workflow): builds the zip and keeps it as a workflow artifact for 30 days;
+#   nothing is published.
+#
+# The zip's format (names, the one top folder, the SHA-256 line in the notes) is what Web OS's fetch script reads, the
+# same as WordCraft's web release: change them together.
+on:
+  push:
+    tags: ["web-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build cadcraft-web zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # edition.mjs fetches the libraries by exact version and checks each against devshell/vendor.json.
+      - name: Cache libraries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: devshell/vendor
+          key: vendor-${{ hashFiles('devshell/vendor.json') }}
+      - name: Choose the version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(sed -n 's/^VERSION *?= *//p' Makefile | head -n1)"
+          sha="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#web-v}"
+          else
+            version="$base-web.$GITHUB_RUN_NUMBER.g${sha:0:12}"
+          fi
+          # The version names files and the release: letters, digits, dots, dashes and plus only.
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "::error::version '$version' is not <major>.<minor>.<patch>[-suffix] (tag web-v<version>)"
+            exit 1
+          fi
+          {
+            echo "VERSION=$version"
+            echo "DIST=$RUNNER_TEMP/web-dist"
+          } >>"$GITHUB_ENV"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+      - name: Build and pack
+        run: bash integrations/file-manager-bridge/package-webos.sh
+      - name: Check the zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip="$DIST/cadcraft-web-$VERSION.zip"
+          root="cadcraft-web-$VERSION"
+          list="$(unzip -Z1 "$zip")"
+          need() {
+            grep -qxE "$1" <<<"$list" || { echo "::error::$zip has no file matching $1"; exit 1; }
+          }
+          # one top folder, nothing beside it
+          if grep -vqE "^$root/" <<<"$list"; then
+            echo "::error::$zip has entries outside $root/"; exit 1
+          fi
+          need "$root/index\.html"
+          need "$root/cc-bridge-webos\.js"
+          need "$root/release\.json"
+          # the app, and the parts of it the bridge leans on (WEBOS.md 7): the host adapter, saving, the lock, the tabs
+          app="$root/assets/apps/cadcraft/[0-9.]+"
+          for f in cadcraft host save-ui drawing-lock-ui drawing-lock doctabs dwg-save open-ui; do need "$app/$f\.js"; done
+          # what the licence and the trademark policy ask to travel with it
+          for f in LICENSE NOTICE THIRD_PARTY\.md TRADEMARKS\.md PROVENANCE\.md; do need "$root/$f"; done
+          # the bridge is loaded first in <head>, by a relative path
+          # (read into a file first: a grep that stops early would break unzip's pipe, and pipefail would fail the step)
+          unzip -p "$zip" "$root/index.html" >"$RUNNER_TEMP/index.html"
+          if ! grep -A1 -m1 '<head>' "$RUNNER_TEMP/index.html" | grep -qxF '<script src="cc-bridge-webos.js"></script>'; then
+            echo "::error::$root/index.html does not load cc-bridge-webos.js first in <head>"; exit 1
+          fi
+          if ! unzip -p "$zip" "$root/cc-bridge-webos.js" | cmp -s - integrations/file-manager-bridge/cc-bridge-webos.js; then
+            echo "::error::$root/cc-bridge-webos.js is not integrations/file-manager-bridge/cc-bridge-webos.js"; exit 1
+          fi
+          (cd "$DIST" && sha256sum --check --strict "cadcraft-web-$VERSION.zip.sha256")
+          {
+            echo "### cadcraft-web $VERSION"
+            echo
+            echo '```'
+            echo "$(wc -l <<<"$list") entries"
+            stat -c %s "$zip" | awk '{ printf "%10.1f MB  (the zip)\n", $1 / 1048576 }'
+            cat "$zip.sha256"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+      # Each file is kept as it is (`archive: false`), so the artifact downloads as the zip itself instead of a zip that
+      # holds the zip; the artifact takes the file's name.
+      - name: Keep the zip
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.DIST }}/cadcraft-web-${{ steps.version.outputs.version }}.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Keep its SHA-256
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.DIST }}/cadcraft-web-${{ steps.version.outputs.version }}.zip.sha256
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish the GitHub release
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'web-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Only this job publishes, so only it can write.
+    permissions:
+      contents: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cadcraft-web-${{ needs.build.outputs.version }}.zip
+          path: release
+          # The file is itself a zip: keep it as it is instead of unpacking it.
+          skip-decompress: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cadcraft-web-${{ needs.build.outputs.version }}.zip.sha256
+          path: release
+      - name: Check the SHA-256
+        shell: bash
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: cd release && sha256sum --check --strict "cadcraft-web-$VERSION.zip.sha256"
+      - name: Create the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          zip="release/cadcraft-web-$VERSION.zip"
+          notes="CadCraft's browser edition for a Web OS window, $VERSION, built from $GITHUB_SHA. Not an upstream CadCraft release.
+
+          Unzip and put the contents of \`cadcraft-web-$VERSION/\` at \`/cadcraft/\` on the Web OS's own origin; open drawings as \`/cadcraft/index.html?file=<path>\` inside the Web OS window. \`cc-bridge-webos.js\` is already loaded by \`index.html\`; the protocol is \`integrations/file-manager-bridge/WEBOS.md\`.
+
+          SHA-256: \`$(cut -d' ' -f1 "$zip.sha256")\`"
+          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "CadCraft Web $VERSION" \
+            --notes "$notes"

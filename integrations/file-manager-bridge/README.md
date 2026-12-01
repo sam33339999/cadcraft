@@ -267,8 +267,12 @@ node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev
 |---|---|---|
 | `cc-bridge-webdav.js` | 橋接腳本 | 接支援 WebDAV 的檔案庫（正式要用的） |
 | `cc-bridge.js` | 橋接腳本 | 接自訂 API 的檔案庫（要依你的 API 修改） |
+| `cc-bridge-webos.js` | 橋接腳本 | 放進 Web OS 的視窗（iframe），用 postMessage 交給父頁面讀寫；協定見 `WEBOS.md` |
+| `WEBOS.md` | 規格 | 和 Web OS 端約定的協定與 host 行為 |
+| `package-webos.sh` | 打包 | 產生 `cadcraft-web-<版本>.zip`（瀏覽器版＋已插好的 `cc-bridge-webos.js`）和 `.sha256`；推 `web-v<版本>` tag 時由 `.github/workflows/web-release.yml` 執行並發 Release |
 | `nginx-example.conf` | 前門（正式） | nginx 設定範例，實測過 |
 | `proxy.mjs` | 前門（測試） | CadCraft 網頁（資料夾或 `--edition-url`）＋現成檔案庫放在同一個網址 |
 | `server.mjs` | 前門＋假檔案庫（測試） | 搭配 `cc-bridge.js`，檔案存在本機資料夾，沒有登入 |
 | `nextcloud.mjs` | 檔案庫（測試） | 用 Docker 起 Nextcloud，四個使用者共用 `/projects` |
 | `test.mjs` | 測試 | 用 Chrome 跑 11 項檢查（`--nextcloud`、`--edition-url`） |
+| `test-webos.mjs`、`webos-fake-host.html` | 測試 | 假的 Web OS 視窗，用 Chrome 跑 `cc-bridge-webos.js` 的 27 項檢查（`--serve` 只開伺服器，可以手動試） |

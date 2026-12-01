@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!--
+  webos-fake-host.html — test only: stands in for the Web OS window that holds CadCraft (WEBOS.md). It answers
+  cc-bridge-webos.js's messages from a file store behind test-webos.mjs (/store/…), with the host rules of WEBOS.md
+  sections 4–5 in a small form, and keeps every message it got in window.hostLog for the test to read.
+
+  /?file=/projects/plan.dxf        open a drawing
+  &nohello=1                       never answer the handshake (the page must say it needs Web OS)
+  &hostVersion=2                   answer the handshake with another version
+  window.failNext = 'too_large'    the next write of a drawing fails with that code
+-->
+<meta charset="utf-8">
+<title>Fake Web OS</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 13px system-ui, sans-serif; }
+  #bar { display: flex; gap: 12px; align-items: center; padding: 4px 8px; background: #e8eaf0; }
+  #banner { color: #b00; } #dirty { font-weight: bold; }
+  iframe { display: block; width: 100%; height: calc(100% - 28px); border: 0; }
+</style>
+<div id="bar"><span id="title"></span><span id="dirty"></span><span id="banner"></span></div>
+<script>
+'use strict';
+const q = new URLSearchParams(location.search);
+const FILE = q.get('file') || '/projects/base-plan.dxf';
+const dir = FILE.slice(0, FILE.lastIndexOf('/')) || '/';
+const base = (p) => p.slice(p.lastIndexOf('/') + 1);
+const join = (d, n) => (d === '/' ? '' : d) + '/' + n;
+const isLock = (p) => /\.(cclock|dwl2?)$/i.test(p);
+
+window.hostLog = [];
+window.failNext = null;
+const overwritable = new Set([FILE]);
+const pendingSaveAs = new Set();
+const failed = new Set();
+let documents = [FILE], switched = false, reportedDirty = false, inFlight = 0, saveAsFailed = false;
+
+const frame = document.createElement('iframe');
+frame.src = '/cadcraft/index.html?file=' + encodeURIComponent(FILE);
+document.body.appendChild(frame);
+
+function render() {
+  document.getElementById('title').textContent = documents.length ? base(documents[documents.length - 1]) : 'CAD';
+  document.getElementById('dirty').textContent = reportedDirty || inFlight > 0 || failed.size ? '● 未儲存' : '';
+  document.getElementById('banner').textContent = failed.size || saveAsFailed ? '存檔失敗' : '';
+}
+render();
+
+const CODES = { 404: 'not_found', 409: 'exists', 413: 'too_large', 507: 'quota' };
+async function store(op, path, body, extra = '') {
+  const res = await fetch(`/store/${op}?path=${encodeURIComponent(path)}${extra}`, { method: body ? 'POST' : 'GET', body, cache: 'no-store' });
+  if (!res.ok) throw { code: CODES[res.status] || 'unknown', message: `${op} ${path}: HTTP ${res.status}` };
+  return res;
+}
+function uniqueName(name, taken) {
+  if (!taken.has(name)) return name;
+  const dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+  for (let i = 1; ; i++) { const n = `${stem} (${i})${ext}`; if (!taken.has(n)) return n; }
+}
+
+let queue = Promise.resolve();
+const queued = (fn) => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
+
+async function write(path, bytes, exclusive) {
+  if (isLock(path)) {
+    if (exclusive) { try { await store('write', path, bytes, '&overwrite=0'); return true; } catch (e) { if (e.code === 'exists') return false; throw e; } }
+    await store('write', path, bytes, '&overwrite=1'); return;
+  }
+  const saveAs = pendingSaveAs.has(path), mine = overwritable.has(path) && !saveAs;
+  inFlight++; render();
+  try {
+    if (window.failNext) { const code = window.failNext; window.failNext = null; throw { code, message: 'made to fail by the test' }; }
+    try { await store('write', path, bytes, mine && !exclusive ? '&overwrite=1' : '&overwrite=0'); }
+    catch (e) { if (exclusive && e.code === 'exists') return false; throw e; }
+    overwritable.add(path);
+    if (saveAs) { pendingSaveAs.delete(path); saveAsFailed = false; }
+    if (mine) failed.delete(path);
+    return exclusive ? true : undefined;
+  } catch (e) {
+    if (saveAs) saveAsFailed = true; else if (mine) failed.add(path);
+    throw e;
+  } finally { inFlight--; render(); }
+}
+
+const ops = {
+  read: async (m) => (await store('read', m.path)).arrayBuffer(),
+  write: (m) => queued(() => write(m.path, m.bytes, false)),
+  createExclusive: (m) => queued(() => write(m.path, m.bytes, true)),
+  remove: (m) => queued(async () => { await store('remove', m.path, new Uint8Array(0)); }),
+  stat: async (m) => (await store('stat', m.path)).json(),
+  list: async (m) => (await store('list', m.path)).json(),
+  account: async () => ({ name: 'Alice' }),
+  saveDialog: async (m) => {
+    const want = String(m.opts?.defaultPath || '').split(/[\\/]/).pop().trim() || '未命名.dwg';
+    const taken = new Set((await ops.list({ path: dir })).map((e) => e.name));
+    for (const p of pendingSaveAs) taken.add(base(p));
+    const path = join(dir, uniqueName(want, taken));
+    pendingSaveAs.add(path);
+    return path;
+  },
+};
+
+let shaken = false;
+window.addEventListener('message', async (ev) => {
+  if (ev.source !== frame.contentWindow || ev.origin !== location.origin) return;
+  const m = ev.data;
+  if (!m || typeof m !== 'object') return;
+  window.hostLog.push(m.type === 'cadcraft:call' ? { type: m.type, op: m.op, path: m.path } : { ...m });
+  const post = (msg, transfer) => frame.contentWindow.postMessage(msg, location.origin, transfer || []);
+  if (m.type === 'cadcraft:hello') {
+    if (q.get('nohello')) return;
+    if (shaken) { reportedDirty = false; failed.clear(); saveAsFailed = false; render(); }   // the page loaded again
+    shaken = true;
+    post({ type: 'cadcraft:hello', version: Number(q.get('hostVersion') || 1) });
+    return;
+  }
+  if (m.type === 'cadcraft:dirty') { reportedDirty = m.dirty === true; render(); return; }
+  if (m.type === 'cadcraft:documents') {
+    const paths = (m.paths || []).filter((p) => typeof p === 'string' && p.startsWith('/'));
+    for (const p of paths) overwritable.add(p);
+    if (paths.includes(FILE)) switched = true;   // WEBOS.md 5.1: the opened file stays until a list names it
+    documents = switched ? paths : [FILE, ...paths.filter((p) => p !== FILE)];
+    for (const p of [...failed]) if (!documents.includes(p)) failed.delete(p);
+    render(); return;
+  }
+  if (m.type !== 'cadcraft:call') return;
+  const op = ops[m.op];
+  if (!op) { post({ type: 'cadcraft:result', id: m.id, ok: false, error: { code: 'unsupported', message: m.op } }); return; }
+  try {
+    const value = await op(m);
+    post({ type: 'cadcraft:result', id: m.id, ok: true, value }, value instanceof ArrayBuffer ? [value] : []);
+  } catch (e) {
+    post({ type: 'cadcraft:result', id: m.id, ok: false, error: { code: e.code || 'unknown', message: e.message || String(e) } });
+  }
+});
+</script>
