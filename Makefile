@@ -1,7 +1,7 @@
 # Makefile — 不用 PHP 產生頁面：Node 版與 Go 版（docs/nophp.md）。`make` 或 `make help` 列出全部指令。
 #
 # 可調的變數（例如 make go-edition VERSION=dev）：
-#   VERSION      瀏覽器版的版本（x.y 或 dev）                 預設 0.12
+#   VERSION      瀏覽器版的版本（x.y、x.y.z 或 dev）           預設 0.12.1
 #   LOCALE       render 用的語言（例如 ja、zh-Hant、en-XA）    預設英文
 #   HOST         伺服器聽哪個位址；0.0.0.0 = 所有位址（區網其他電腦也能開） 預設 127.0.0.1
 #   PORT         開發伺服器／單一執行檔的連接埠               預設 8000
@@ -10,7 +10,7 @@
 #   TARGET_ARCH  單一執行檔的目標架構（amd64 arm64）          預設本機
 #   BRIDGE_PORT  bridge-run 的對外連接埠（CadCraft＋Nextcloud 在同一個網址） 預設 8791
 
-VERSION     ?= 0.12
+VERSION     ?= 0.12.1
 LOCALE      ?=
 HOST        ?= 127.0.0.1
 PORT        ?= 8000
@@ -23,7 +23,8 @@ NODE    ?= node
 GO_DIR  := devshell/nophp/go
 NOPHP   := .cc-nophp/bin/nophp
 OUT     := .cc-nophp/out
-SEMVER  := $(if $(filter dev,$(VERSION)),dev,$(VERSION).0)
+# x.y → x.y.0, x.y.z as it is (as build-edition-server.mjs)
+SEMVER  := $(if $(filter dev,$(VERSION)),dev,$(if $(word 3,$(subst ., ,$(VERSION))),$(VERSION),$(VERSION).0))
 EXE     := $(if $(filter windows,$(TARGET_OS)),.exe,)
 SERVER  := dist/cadcraft-edition-v$(SEMVER)-$(TARGET_OS)-$(TARGET_ARCH)$(EXE)
 LANGARG := $(if $(LOCALE),--lang $(LOCALE),)

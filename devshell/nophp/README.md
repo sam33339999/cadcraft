@@ -11,7 +11,7 @@
 | **B. 開發伺服器** | `devshell/serve.mjs`（Node），每次重新整理都用 A 重新產生頁面 | 不用產生 | `make node-serve` 或 `make go-serve` |
 | **C. 單一執行檔** | 網頁伺服器，裡面嵌入整個瀏覽器版（5,466 個檔案）。不需要 Node、PHP | `make server` → `dist/cadcraft-edition-v0.12.0-<os>-<arch>`（105 MB） | `make server-run`，或直接執行那個檔案 |
 
-另外 `make node-edition` / `make go-edition` 會打包出**瀏覽器版資料夾**（`dist/cadcraft-browser-edition-v0.12.0/`），
+另外 `make node-edition` / `make go-edition` 會打包出**瀏覽器版資料夾**（`dist/cadcraft-browser-edition-v0.12.1/`），
 可以放到任何網頁伺服器（Apache、nginx…）。C 就是把這個資料夾嵌進一個執行檔。
 
 ## 2. 我想要……
@@ -21,8 +21,8 @@
 | 開發時在瀏覽器看 app，改了程式重新整理就看到 | `make node-serve`（或 `make go-serve`），開 http://127.0.0.1:8000/ |
 | 同上，但讓區網其他電腦也能開 | `make node-serve HOST=0.0.0.0` |
 | 看某個語言的頁面 | 開發伺服器網址加 `?lang=ja`，或 `make node-render LOCALE=ja` 存成 `.cc-nophp/out/node.html` |
-| 打包瀏覽器版，放到自己的網頁伺服器 | `make node-edition` → `dist/cadcraft-browser-edition-v0.12.0/` |
-| 給別人一個檔案，執行就能用 | `make server` → `dist/cadcraft-edition-v0.12.0-linux-amd64` |
+| 打包瀏覽器版，放到自己的網頁伺服器 | `make node-edition` → `dist/cadcraft-browser-edition-v0.12.1/` |
+| 給別人一個檔案，執行就能用 | `make server` → `dist/cadcraft-edition-v0.12.1-linux-amd64` |
 | 給 Windows／Mac 的人 | `make server TARGET_OS=windows`、`make server TARGET_OS=darwin TARGET_ARCH=arm64` |
 | 在自己電腦啟動單一執行檔 | `make server-run`（會開瀏覽器）；區網用 `make server-run HOST=0.0.0.0` |
 | 開檔、存檔接到檔案庫（Nextcloud 等），不用下載 | `make bridge-run`；單一執行檔本身不含這個功能，見 [檔案庫整合](../../integrations/file-manager-bridge/README.md) |
@@ -99,10 +99,10 @@ C 的首頁其實就是 A 加上 `--edition 0.12` 產生，再由 `edition.mjs` 
 ## 8. 單一執行檔的選項
 
 ```sh
-./dist/cadcraft-edition-v0.12.0-linux-amd64                       # http://127.0.0.1:8000/
-./dist/cadcraft-edition-v0.12.0-linux-amd64 --addr 0.0.0.0:8080   # 所有網路介面，連接埠 8080
-./dist/cadcraft-edition-v0.12.0-linux-amd64 --open                # 啟動後打開瀏覽器
-./dist/cadcraft-edition-v0.12.0-linux-amd64 --isolate require-corp # 加上 COOP/COEP 標頭（需要時才用）
+./dist/cadcraft-edition-v0.12.1-linux-amd64                       # http://127.0.0.1:8000/
+./dist/cadcraft-edition-v0.12.1-linux-amd64 --addr 0.0.0.0:8080   # 所有網路介面，連接埠 8080
+./dist/cadcraft-edition-v0.12.1-linux-amd64 --open                # 啟動後打開瀏覽器
+./dist/cadcraft-edition-v0.12.1-linux-amd64 --isolate require-corp # 加上 COOP/COEP 標頭（需要時才用）
 ```
 
 檔案預設以 gzip 壓縮後嵌入（440 MB → 105 MB），送出時帶 `Content-Encoding: gzip`；不支援 gzip 的用戶端由伺服器解壓。
