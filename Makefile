@@ -38,7 +38,7 @@ NEED_SERVER = @test -x $(SERVER) || $(MAKE) server TARGET_OS=$(TARGET_OS) TARGET
 .DEFAULT_GOAL := help
 .PHONY: help node-serve node-render node-edition node-check \
 	go-generate go-build go-serve go-render go-edition go-check \
-	server server-run nextcloud-up nextcloud-down bridge-run bridge-test compare-ref compare compare-node compare-go test clean
+	server server-run nextcloud-up nextcloud-down bridge-run bridge-test compare-ref compare compare-node compare-go site-check test clean
 
 help: ## 列出指令
 	@echo "Node 版（不需要編譯）"
@@ -50,7 +50,7 @@ help: ## 列出指令
 	@echo "檔案庫橋接：單一執行檔接 Nextcloud（integrations/file-manager-bridge，需要 Docker）"
 	@grep -hE '^(nextcloud|bridge)-[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 	@echo "驗證與清理"
-	@grep -hE '^(compare[a-z-]*|test|clean):.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
+	@grep -hE '^(compare[a-z-]*|site-check|test|clean):.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 	@echo
 	@echo "目前變數：VERSION=$(VERSION) LOCALE=$(LOCALE) HOST=$(HOST) PORT=$(PORT) RENDER=$(RENDER) TARGET_OS=$(TARGET_OS) TARGET_ARCH=$(TARGET_ARCH) BRIDGE_PORT=$(BRIDGE_PORT)"
 
@@ -142,6 +142,9 @@ compare-node: ## 只比 Node 版
 
 compare-go: go-generate ## 只比 Go 版
 	$(NODE) devshell/nophp/compare.mjs --only go
+
+site-check: ## 和線上同版本的頁面比對，列出網站有、這裡沒有的東西（ARGS=--app 連 app 檔案一起比、--fix 補上缺的 shell 檔；docs/site-check.md）
+	$(NODE) devshell/site-check.mjs --version $(VERSION) $(ARGS)
 
 test: ## 不需要 PHP 的回歸測試（test-nophp、test-devshell-lang）
 	npm test -- --only test-nophp.mjs --offline

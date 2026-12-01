@@ -36,6 +36,7 @@ The tests use the drawings in `fixtures/` (made for testing; no customer files).
 | `devshell/index.html` | the page, pre-rendered — used when PHP is not installed |
 | `devshell/app.json` | the app's name and colour, and the exact library versions it runs on |
 | `devshell/site/` | the shared shell from getcadcraft.com (app bar styles, settings dialog, help panel, fonts) |
+| `devshell/site-check.mjs` | lists what getcadcraft.com serves for this version that the clone does not (`make site-check`; docs/site-check.md) |
 | `devshell/vendor/` | libraries (pdf.js, three.js, …), downloaded once by version (`devshell/vendor.json` lists every file and its checksum) |
 | `tests/`, `fixtures/` | the app's tests and the drawings they use; `.cc-test/` is where `npm test` runs them |
 
