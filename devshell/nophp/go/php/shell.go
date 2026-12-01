@@ -23,7 +23,7 @@ import (
 )
 
 var Ported = map[string]string{
-	"stubs.php": "e360e08c29ec5ecdb428c2159bacd092bb4ab1d6e15557525d5a49ed84c9f7f5",
+	"stubs.php": "f0b107bde3502de063999a80d34fc2aa1475b372e80f3793f6240702eb8e2bfd",
 	"Lang.php":  "159595f3e7d57773b1161fdabb3d53f56e019e731dcd07648cc6a267a4550a8b",
 }
 
@@ -185,7 +185,7 @@ func loadStubs(file string) {
 		"DEVICES_SCRIPT":          "/assets/js/app-devices-ui.js",
 		"EXTRA_KEYS":              listOf("calc", "reasons", "totals", "lessons", "ai-suggest", "ai-activity", "ai-ask", "access", "fields", "engines", "docinfo"),
 		"EXTRA_CSS":               "/assets/css/app-tools.css",
-		"WORKSPACE_BUILTINS":      listOf("docked", "toolbox", "autorev", "duncan", "vector", "sketch", "rhino", "pro-cad1", "pro-cad2", "pro-cad3", "pro-cad4", "drafting"),
+		"WORKSPACE_BUILTINS":      listOf("docked", "toolbox", "autorev", "duncan", "vector", "sketch", "rhino", "pro-cad1", "pro-cad2", "pro-cad3", "pro-cad4", "drafting", "simple-cadcraft"),
 		"WORKSPACE_MODULES":       listOf("/assets/js/app-workspace.js", "/assets/js/app-workspace-format.js", "/assets/js/app-workspace-popout.js", "/assets/js/app-windows.js", "/assets/js/app-workspace-input.js", "/assets/js/app-workspace-extras.js", "/assets/js/app-workspace-icons.js", "/assets/js/app-workspace-vector.js", "/assets/js/app-workspace-arrange.js", "/assets/js/app-state.js", "/assets/js/app-workspace-blocks.js", "/assets/js/app-workspace-overflow.js", "/assets/js/app-workspace-tools.js", "/assets/js/app-workspace-edit.js", "/assets/js/app-cmdline.js", "/assets/js/i18n.js"),
 		"WORKSPACE_BLOCK_MODULES": listOf("/assets/js/app-dock.js", "/assets/js/app-block-core.js", "/assets/js/app-block-index.js", "/assets/js/app-block-titlebar.js", "/assets/js/app-block-craft.js", "/assets/js/app-block-commandline.js", "/assets/js/app-block-viewoverlays.js", "/assets/js/app-block-ribbonx.js", "/assets/js/app-block-statusx.js", "/assets/js/app-block-modeltabs.js", "/assets/js/app-block-tone.js", "/assets/js/app-block-theme.js", "/assets/js/app-block-density.js", "/assets/js/app-block-labels.js", "/assets/js/app-block-menuset-drafting.js"),
 		"WORKSPACE_BLOCK_CSS":     listOf("/assets/css/app-block.css", "/assets/css/app-dock.css"),

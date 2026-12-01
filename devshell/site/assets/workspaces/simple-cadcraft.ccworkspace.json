@@ -1,0 +1,110 @@
+{
+  "format": "cadcraft-workspace",
+  "version": 2,
+  "id": "simple-cadcraft",
+  "name": "Simple",
+  "nameKey": "shell.ws.simplecadcraft",
+  "hintKey": "shell.ws.simplecadcraft.hint",
+  "description": "Few tools, big buttons with words on them, one panel and no command line, for a first CadCraft session. Show all tools brings back the layout you had.",
+  "author": "CadCraft",
+  "license": "Apache-2.0",
+  "look": {
+    "density": "comfortable",
+    "outline": "box",
+    "tabs": "underline"
+  },
+  "blocks": [
+    {
+      "block": "titlebar",
+      "place": "top",
+      "order": 0,
+      "quick": [
+        "open",
+        "save",
+        "undo",
+        "redo",
+        "fit"
+      ]
+    },
+    {
+      "block": "options",
+      "place": "top",
+      "order": 1
+    },
+    {
+      "block": "toolbox",
+      "place": "stage-left",
+      "order": 0,
+      "tools": {
+        "groups": [
+          {
+            "id": "file",
+            "name": "File",
+            "tools": [
+              "file.new",
+              "file.open",
+              "file.save"
+            ]
+          },
+          {
+            "id": "view",
+            "name": "View",
+            "tools": [
+              "view.extents",
+              "view.window"
+            ]
+          },
+          {
+            "id": "draw",
+            "name": "Draw",
+            "tools": [
+              "draw.line",
+              "draw.pline",
+              "draw.circle",
+              "draw.arc",
+              "draw.rectang",
+              "draw.mtext"
+            ]
+          },
+          {
+            "id": "change",
+            "name": "Change",
+            "tools": [
+              "modify.move",
+              "modify.copy",
+              "modify.rotate",
+              "modify.offset",
+              "modify.trim",
+              "modify.erase"
+            ]
+          },
+          {
+            "id": "note",
+            "name": "Measure and note",
+            "tools": [
+              "annotate.dimlinear",
+              "tools.dist"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "block": "palettes",
+      "place": "right-panel",
+      "upper": "properties",
+      "lower": []
+    },
+    {
+      "block": "viewtabs",
+      "place": "view-top",
+      "order": 0,
+      "mode": "open"
+    },
+    {
+      "block": "statusbar",
+      "place": "bottom",
+      "order": 0
+    }
+  ]
+}

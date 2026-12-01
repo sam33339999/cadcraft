@@ -190,14 +190,19 @@ ob_start();
 <?php if (!empty($__manifest['module'])): ?>
   <script type="module" src="<?= e($__build['url'] . $__manifest['module']) ?>"></script>
 <?php endif; ?>
+<?php if ($__wsCfg): /* as the site's app-shell.inc with .env APP_WS_EDIT=1 (on every build since the 0.10 go-live): the layouts' move / close grips, Settings' style picker */ ?>
+  <script>document.documentElement.setAttribute("data-cc-ws-edit","1")</script>
+<?php endif; ?>
 </head>
-<body class="app-shell layer-<?= e($app['layer'] ?? 'red') ?><?= ($__build['is_dev'] || version_compare((string)$__ver, '0.12.1', '>=')) ? ' shell-lab' : '' /* FX.692: as app-shell.inc, releases from 0.12.1 carry what was built under this class */ ?>">
+<?php /* The site's bar (app-bar.inc) since 0.10.1: body.shell-bar-next, the CadCraft mark, Find and the More menu. app-shell.js / app-shell.css /
+   app-phone.js already follow body.shell-bar-next; the workspace title bars (PRO-cad1 …) copy .app-bar-mark (app-workspace.js brandEl). */ ?>
+<body class="app-shell layer-<?= e($app['layer'] ?? 'red') ?> shell-bar-next<?= ($__build['is_dev'] || version_compare((string)$__ver, '0.12.1', '>=')) ? ' shell-lab' : '' /* FX.692: as app-shell.inc, releases from 0.12.1 carry what was built under this class */ ?>">
 <?php if ($__relDefaults && is_file(__DIR__ . '/site/core/components/app-splash.inc')) {   /* the start-up splash (owner 2026-11-27 / 2026-11-29), first in <body> as on the site */
     if (!function_exists('env')) { function env(string $k, mixed $d = null): mixed { return $k === 'APP_SPLASH' ? '1' : $d; } }
     require __DIR__ . '/site/core/components/app-splash.inc';
 } ?>
 <header class="app-bar">
-  <span class="app-bar-mark" aria-hidden="true"><i class="bi bi-bounding-box"></i></span>
+  <span class="app-bar-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 1.5v8M16 22.5v8M1.5 16h8M22.5 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="square" fill="none"/><rect x="10" y="10" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>
   <div class="app-bar-name">
     <span class="layer-swatch" aria-hidden="true"></span>
     <span><?= e($app['name']) ?></span>
@@ -213,19 +218,65 @@ ob_start();
   <span class="app-bar-boot" data-boot data-boot-words="<?= e((string)json_encode($__bootWords, JSON_UNESCAPED_UNICODE)) ?>" role="status" aria-live="polite"><svg class="app-bar-boot-clock" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v4l2.6 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="app-bar-boot-label"><?= Lang::e('shell.bar.starting') ?></span><small class="app-bar-boot-step" data-boot-step><?= Lang::e('shell.boot.page') ?></small></span>
   <script src="<?= $R ?>assets/js/app-boot.js"></script>
 <?php endif; ?>
-  <nav class="app-bar-links" aria-label="<?= e($app['name']) ?>">
-    <a href="<?= e($__site) ?>/apps/<?= e($app['slug']) ?>"<?= $edition !== null ? ' target="_blank" rel="noopener"' : '' ?>><?= Lang::e('shell.bar.about', ['app' => $app['name']]) ?></a>
-  </nav>
+  <span class="app-bar-links" aria-hidden="true"></span>
+  <button type="button" class="app-bar-btn app-bar-palette" data-palette-open aria-haspopup="dialog" hidden><i class="bi bi-search" aria-hidden="true"></i><span class="app-bar-btn-label"><?= Lang::e('shell.palette.button') ?></span></button>
   <button type="button" class="app-bar-btn app-bar-help" data-help-open aria-expanded="false" title="Help (F1)" hidden><i class="bi bi-question-circle" aria-hidden="true"></i><span class="app-bar-btn-label">Help</span></button>
 <?php if ($__offlineData !== null): ?>
   <button type="button" class="app-bar-btn app-bar-offline" data-offline aria-live="polite" hidden><i class="bi bi-cloud-arrow-down" aria-hidden="true"></i><span class="app-bar-btn-label" data-offline-label><?= Lang::e('shell.offline.save') ?></span></button>
 <?php endif; ?>
   <button type="button" class="app-bar-btn app-bar-settings" data-settings-open aria-haspopup="dialog" aria-expanded="false" title="Settings (Ctrl+,)" hidden><i class="bi bi-gear" aria-hidden="true"></i><span class="app-bar-btn-label">Settings</span></button>
   <button type="button" class="app-bar-fs" data-fs-cycle aria-pressed="false" hidden><i class="bi bi-fullscreen" aria-hidden="true"></i><span class="app-bar-fs-label">Full screen</span></button>
-  <form class="space-toggle" method="get" action="<?= $edition === null ? '/' : '' ?>" role="group" aria-label="<?= Lang::e('shell.bar.space') ?>">
-    <button type="submit" name="space" value="paper" aria-pressed="false" title="<?= Lang::e('shell.bar.paper.title') ?>"><?= Lang::e('shell.bar.paper') ?></button>
-    <button type="submit" name="space" value="model" aria-pressed="false" title="<?= Lang::e('shell.bar.model.title') ?>"><?= Lang::e('shell.bar.model') ?></button>
-  </form>
+  <details class="app-bar-more" data-bar-more>
+    <summary title="<?= Lang::e('shell.bar.more.title') ?>"><i class="bi bi-three-dots-vertical app-bar-more-dots" aria-hidden="true"></i><i class="bi bi-list app-bar-more-burger" aria-hidden="true"></i><span class="visually-hidden"><?= Lang::e('shell.bar.more') ?></span></summary>
+    <div class="app-bar-more-menu">
+      <a class="app-bar-more-item" href="<?= e($__site) ?>/"<?= $edition !== null ? ' target="_blank" rel="noopener"' : '' ?>><i class="bi bi-house" aria-hidden="true"></i> <?= Lang::e('shell.bar.home') ?></a>
+      <button type="button" class="app-bar-more-item app-bar-more-find" data-bar-more-click="[data-palette-open]"><i class="bi bi-search" aria-hidden="true"></i> <?= Lang::e('shell.palette.button') ?></button>
+    </div>
+  </details>
+  <script>
+  (function () {
+    /* as the site's app-bar.inc: closes on a click elsewhere or Esc; on a phone (the burger) it lists the bar buttons the CSS folds away */
+    var d = document.querySelector('[data-bar-more]');
+    if (!d) return;
+    document.addEventListener('click', function (ev) { if (d.open && !d.contains(ev.target)) d.open = false; });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+    var folded = function () { var s = d.querySelector('summary'); return !!(s && s.querySelector('.app-bar-more-burger') && getComputedStyle(s.querySelector('.app-bar-more-burger')).display !== 'none'); };
+    var mirror = function () {
+      var menu = d.querySelector('.app-bar-more-menu'); if (!menu) return;
+      [].forEach.call(menu.querySelectorAll('[data-bar-mirror]'), function (n) { n.remove(); });
+      if (!folded()) return;
+      var anchor = menu.querySelector('.app-bar-more-find') || menu.firstElementChild, after = anchor;
+      var add = function (icon, label, extra, onClick, pressed) {
+        var it = document.createElement('button');
+        it.type = 'button'; it.className = 'app-bar-more-item'; it.setAttribute('data-bar-mirror', '');
+        if (pressed) it.setAttribute('aria-pressed', 'true');
+        if (icon) { var i = document.createElement('i'); i.className = icon; i.setAttribute('aria-hidden', 'true'); it.append(i, ' '); }
+        it.append(label);
+        if (extra) { var n = document.createElement('span'); n.className = 'n'; n.textContent = extra; it.append(n); }
+        it.addEventListener('click', function () { d.open = false; onClick(); });
+        if (after && after.parentNode === menu) after.after(it); else menu.prepend(it);
+        after = it;
+      };
+      var bar = d.closest('.app-bar');
+      [].forEach.call(bar.querySelectorAll(':scope > button'), function (b) {
+        if (b.hidden || b.hasAttribute('data-tool-open') || b.hasAttribute('data-palette-open')) return;
+        var ic = b.querySelector('i.bi'), lab = b.querySelector('.app-bar-btn-label, .app-bar-fs-label, [data-offline-label]');
+        var text = ((lab && lab.textContent) || b.getAttribute('aria-label') || b.getAttribute('title') || b.getAttribute('data-bs-original-title') || '').trim();
+        if (!text) return;
+        var cnt = b.querySelector('[data-problems-count]'), extra = cnt ? cnt.textContent.trim() : '';
+        add(ic ? ic.className : '', text, extra, function () { b.click(); }, b.getAttribute('aria-expanded') === 'true' || b.getAttribute('aria-pressed') === 'true');
+      });
+    };
+    d.addEventListener('toggle', function () { if (d.open) mirror(); });
+    d.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-bar-more-click]');
+      if (!b) return;
+      d.open = false;
+      var real = document.querySelector(b.getAttribute('data-bar-more-click'));
+      if (real) real.click();
+    });
+  })();
+  </script>
 </header>
 <?php require "$__appDir/ui.inc"; ?>
 <?php require __DIR__ . '/site/core/components/app-settings.inc'; ?>
