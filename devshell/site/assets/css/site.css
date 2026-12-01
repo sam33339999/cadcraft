@@ -195,7 +195,7 @@ sup.tm { font-size: .5em; font-weight: 500; font-stretch: 100%; letter-spacing: 
 .nav-mobile-panel .sub a { font-weight: 500; }
 .nav-mobile-panel .btn-plot { margin-top: 1rem; width: 100%; }
 
-/* Account menu (signed in) and the "Sign in" link (ACCOUNTS_PUBLIC=1) — desktop; the mobile panel mirrors them. */
+/* Account menu (signed in) and the "Sign in" link — desktop; the mobile panel mirrors them. */
 .nav-acct, .nav-signin { display: none; }
 .nav-acct > summary { border: var(--pen-1) solid var(--line); }
 /* Profile picture or initials (account/avatar.inc). */
@@ -690,7 +690,7 @@ body:not(.app-shell) > main { flex: 1 0 auto; }
 .tb-community .tb-lang { margin-top: auto; }
 .tb-community > ul, .tb-community > p { margin-bottom: 1rem; }
 /* From 1100px Product's short links need the least room; the spare width goes to Community (owner 2026-11-07). Below that the four columns stay equal. */
-@media (min-width: 1100px) { .tb-links { grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .8fr); } }
+@media (min-width: 1100px) { .tb-links { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); } }
 
 /* ---------- Generic list of meta items (never middle-dot strings) ---------- */
 .meta-items { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: var(--fs-sm); }
@@ -765,7 +765,7 @@ body:not(.app-shell) > main { flex: 1 0 auto; }
 .tb-resources .tb-status { margin-top: auto; padding-top: .45rem; }
 .tb-status .tb-status-ok { color: var(--layer-green); font-size: .85rem; line-height: 1; }   /* shown only while StatusMonitor::allOperational() */
 @media (min-width: 1400px) {
-  .tb-links { grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, .7fr); }   /* Resources takes the wide share, for its two columns; Community is three short links */
+  .tb-links { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, .95fr); }   /* Resources takes the wide share, for its two columns; Community got more room with its fourth link (owner 2026-12-01) */
   .tb-resources ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto) 1fr; grid-auto-flow: column; column-gap: 1.75rem; }
   .tb-resources .tb-status { grid-column: 1 / -1; grid-row: 5; align-self: end; }
 }

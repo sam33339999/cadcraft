@@ -5,7 +5,7 @@ package tpl
 import . "cadcraft/nophp/php"
 
 func init() {
-	Register("devshell/render.php", "db6ffcbf5944b73bd6a7e38ddeab25d4083d56106c5f3d3be3c2f1a1ff0fc7be", tpl_devshell_render_php)
+	Register("devshell/render.php", "25ee6dae834eb949165107c125c1d18b8a709afc5ceea0d041718e7d9913779e", tpl_devshell_render_php)
 }
 
 func tpl_devshell_render_php(s *Scope, file string) Value {
@@ -344,37 +344,42 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 	if ToBool(Rv(s, "__wsCfg", file+":182")) {
 		Echo("  <link rel=\"stylesheet\" href=\"")
 		Echo(Rv(s, "R", file+":183"))
-		Echo("assets/css/app-workspace.css\">\n  <script>(function(){try{if(window.matchMedia&&matchMedia('(max-width: 760px)').matches)return;var w=new URLSearchParams(location.search).get('workspace')||localStorage.getItem('cc-workspace')")
+		Echo("assets/css/app-workspace.css\">\n")
+		Echo("  <script>(function(){try{if(window.matchMedia&&matchMedia('(max-width: 760px)').matches)return;var w=new URLSearchParams(location.search).get('workspace')||(function(){var m=JSON.parse(localStorage.getItem('cc-workspace-app')||'{}');return m&&typeof m[")
+		Echo(Call("json_encode", []Value{Idx(Rv(s, "app", file+":186"), Value("slug"), file+":186")}, file+":186"))
+		Echo("]==='string'?m[")
+		Echo(Call("json_encode", []Value{Idx(Rv(s, "app", file+":186"), Value("slug"), file+":186")}, file+":186"))
+		Echo("]:null})()||localStorage.getItem('cc-workspace')")
 		Echo(func() Value {
-			if ToBool(Value(!StrictEq(Rv(s, "__wsDefault", file+":184"), Value("")))) {
-				return Cat(Cat(Value("||(navigator.webdriver?null:"), Call("json_encode", []Value{Rv(s, "__wsDefault", file+":184")}, file+":184")), Value(")"))
+			if ToBool(Value(!StrictEq(Rv(s, "__wsDefault", file+":186"), Value("")))) {
+				return Cat(Cat(Value("||(navigator.webdriver?null:"), Call("json_encode", []Value{Rv(s, "__wsDefault", file+":186")}, file+":186")), Value(")"))
 			}
 			return Value("")
 		}())
 		Echo(";if(w==='live')w='docked';var ok=")
-		Echo(Call("json_encode", []Value{Idx(Rv(s, "__wsCfg", file+":184"), Value("layouts"), file+":184")}, file+":184"))
-		Echo(".indexOf(w)>=0||/^addon:/.test(w||'');if(!ok&&/^file:[a-z][a-z0-9-]{1,39}$/.test(w||'')){var f=JSON.parse(localStorage.getItem('cc-workspace-files')||'{}');ok=!!f&&typeof f[w.slice(5)]==='string';}if(ok)document.documentElement.setAttribute('data-cc-ws-boot',w)}catch(e){}})()</script>\n")
+		Echo(Call("json_encode", []Value{Idx(Rv(s, "__wsCfg", file+":186"), Value("layouts"), file+":186")}, file+":186"))
+		Echo(".indexOf(w)>=0||/^addon:/.test(w||'');if(!ok&&/^file:[a-z][a-z0-9-]{1,39}$/.test(w||'')){var f=JSON.parse(localStorage.getItem('cc-workspace-files')||'{}');ok=!!f&&typeof f[w.slice(5)]==='string';}if(ok)document.documentElement.setAttribute('data-cc-ws-boot',w);if(ok)document.documentElement.setAttribute('data-cc-ws-paint',[\"pro-cad1\",\"pro-cad2\",\"pro-cad3\",\"pro-cad4\"].indexOf(w)>=0?'pro':'plain')}catch(e){}})()</script>\n")
 	}
 	for _, kv8 := range Iter(func() Value {
 		if t := Idxq(Vq(s, "__manifest"), Value("css")); t != nil {
 			return t
 		}
 		return Arr()
-	}(), file+":186") {
+	}(), file+":188") {
 		_ = s.Set("c", kv8.V)
 		Echo("  <link rel=\"stylesheet\" href=\"")
-		Echo(Call("e", []Value{Cat(Idx(Rv(s, "__build", file+":187"), Value("url"), file+":187"), Rv(s, "c", file+":187"))}, file+":187"))
+		Echo(Call("e", []Value{Cat(Idx(Rv(s, "__build", file+":189"), Value("url"), file+":189"), Rv(s, "c", file+":189"))}, file+":189"))
 		Echo("\">\n")
 	}
 	Echo("  <script type=\"importmap\">")
-	Echo(Call("json_embed", []Value{Arr(Item{1, Value("imports"), Value(ToObj(Rv(s, "imports", file+":189")))})}, file+":189"))
+	Echo(Call("json_embed", []Value{Arr(Item{1, Value("imports"), Value(ToObj(Rv(s, "imports", file+":191")))})}, file+":191"))
 	Echo("</script>\n")
 	if ToBool(Value(!ToBool(Value(!ToBool(Idxq(Vq(s, "__manifest"), Value("module"))))))) {
 		Echo("  <script type=\"module\" src=\"")
-		Echo(Call("e", []Value{Cat(Idx(Rv(s, "__build", file+":191"), Value("url"), file+":191"), Idx(Rv(s, "__manifest", file+":191"), Value("module"), file+":191"))}, file+":191"))
+		Echo(Call("e", []Value{Cat(Idx(Rv(s, "__build", file+":193"), Value("url"), file+":193"), Idx(Rv(s, "__manifest", file+":193"), Value("module"), file+":193"))}, file+":193"))
 		Echo("\"></script>\n")
 	}
-	if ToBool(Rv(s, "__wsCfg", file+":193")) {
+	if ToBool(Rv(s, "__wsCfg", file+":195")) {
 		Echo("  <script>document.documentElement.setAttribute(\"data-cc-ws-edit\",\"1\")</script>\n")
 	}
 	Echo("</head>\n")
@@ -384,199 +389,307 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 			return t
 		}
 		return Value("red")
-	}()}, file+":199"))
+	}()}, file+":201"))
 	Echo(" shell-bar-next")
 	Echo(func() Value {
-		if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":199"), Value("is_dev"), file+":199")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":199"))), Value("0.12.1"), Value(">=")}, file+":199")))) {
+		if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":201"), Value("is_dev"), file+":201")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":201"))), Value("0.12.1"), Value(">=")}, file+":201")))) {
 			return Value(" shell-lab")
 		}
 		return Value("")
 	}())
 	Echo("\">\n")
-	if ToBool(Value(ToBool(Rv(s, "__relDefaults", file+":200")) && ToBool(Call("is_file", []Value{Cat(Value(dir), Value("/site/core/components/app-splash.inc"))}, file+":200")))) {
-		if ToBool(Value(!ToBool(Call("function_exists", []Value{Value("env")}, file+":201")))) {
+	if ToBool(Value(ToBool(Rv(s, "__relDefaults", file+":202")) && ToBool(Call("is_file", []Value{Cat(Value(dir), Value("/site/core/components/app-splash.inc"))}, file+":202")))) {
+		if ToBool(Value(!ToBool(Call("function_exists", []Value{Value("env")}, file+":203")))) {
 			DefFn("env", func(a []Value) Value {
 				s := NewScope()
 				_ = s
-				s.Set("k", Arg(a, 0, file+":201"))
+				s.Set("k", Arg(a, 0, file+":203"))
 				if len(a) > 1 {
 					s.Set("d", a[1])
 				} else {
 					s.Set("d", Value(nil))
 				}
 				return func() Value {
-					if ToBool(Value(StrictEq(Rv(s, "k", file+":201"), Value("APP_SPLASH")))) {
+					if ToBool(Value(StrictEq(Rv(s, "k", file+":203"), Value("APP_SPLASH")))) {
 						return Value("1")
 					}
-					return Rv(s, "d", file+":201")
+					return Rv(s, "d", file+":203")
 				}()
 				return nil
-			}, file+":201")
+			}, file+":203")
 		}
-		_ = Include(Cat(Value(dir), Value("/site/core/components/app-splash.inc")), s, false, file+":202")
+		_ = Include(Cat(Value(dir), Value("/site/core/components/app-splash.inc")), s, false, file+":204")
 	}
 	Echo("<header class=\"app-bar\">\n  <span class=\"app-bar-mark\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M16 1.5v8M16 22.5v8M1.5 16h8M22.5 16h8\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\" fill=\"none\"/><rect x=\"10\" y=\"10\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\"/></svg></span>\n  <div class=\"app-bar-name\">\n    <span class=\"layer-swatch\" aria-hidden=\"true\"></span>\n    <span>")
-	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":208"), Value("name"), file+":208")}, file+":208"))
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":210"), Value("name"), file+":210")}, file+":210"))
 	Echo("</span>\n")
-	if ToBool(Value(StrictEq(Rv(s, "edition", file+":209"), Value(nil)))) {
+	if ToBool(Value(StrictEq(Rv(s, "edition", file+":211"), Value(nil)))) {
 		Echo("    <span class=\"app-bar-area\">Dev shell</span>\n")
 	} else {
 		Echo("    <span class=\"app-bar-area\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.bar.edition")}, file+":212"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.bar.edition")}, file+":214"))
 		Echo("</span>\n    <span class=\"app-bar-area app-bar-version\">")
-		Echo(Call("e", []Value{Rv(s, "edition", file+":213")}, file+":213"))
+		Echo(Call("e", []Value{Rv(s, "edition", file+":215")}, file+":215"))
 		Echo("</span>\n")
 	}
 	Echo("  </div>\n")
-	if ToBool(Rv(s, "__relDefaults", file+":216")) {
+	if ToBool(Rv(s, "__relDefaults", file+":218")) {
 		_ = s.Set("__bootWords", Arr())
-		for _, kv9 := range Iter(Arr(Item{0, nil, Value("lang")}, Item{0, nil, Value("engine")}, Item{0, nil, Value("view3d")}, Item{0, nil, Value("layout")}, Item{0, nil, Value("addons")}, Item{0, nil, Value("library")}, Item{0, nil, Value("input")}, Item{0, nil, Value("devices")}, Item{0, nil, Value("help")}, Item{0, nil, Value("menus")}, Item{0, nil, Value("account")}, Item{0, nil, Value("app")}, Item{0, nil, Value("draw")}, Item{0, nil, Value("file")}, Item{0, nil, Value("mount")}, Item{0, nil, Value("page")}), file+":217") {
+		for _, kv9 := range Iter(Arr(Item{0, nil, Value("lang")}, Item{0, nil, Value("engine")}, Item{0, nil, Value("view3d")}, Item{0, nil, Value("layout")}, Item{0, nil, Value("addons")}, Item{0, nil, Value("library")}, Item{0, nil, Value("input")}, Item{0, nil, Value("devices")}, Item{0, nil, Value("help")}, Item{0, nil, Value("menus")}, Item{0, nil, Value("account")}, Item{0, nil, Value("app")}, Item{0, nil, Value("draw")}, Item{0, nil, Value("file")}, Item{0, nil, Value("mount")}, Item{0, nil, Value("page")}), file+":219") {
 			_ = s.Set("__bk", kv9.V)
-			_ = AssignPath(s, "__bootWords", []Value{Cat(Value("shell.boot."), Rv(s, "__bk", file+":217"))}, SCall("Lang", "t", []Value{Cat(Value("shell.boot."), Rv(s, "__bk", file+":217"))}, file+":217"), file+":217")
+			_ = AssignPath(s, "__bootWords", []Value{Cat(Value("shell.boot."), Rv(s, "__bk", file+":219"))}, SCall("Lang", "t", []Value{Cat(Value("shell.boot."), Rv(s, "__bk", file+":219"))}, file+":219"), file+":219")
 		}
 		Echo("  <span class=\"app-bar-boot\" data-boot data-boot-words=\"")
-		Echo(Call("e", []Value{Value(ToStr(Call("json_encode", []Value{Rv(s, "__bootWords", file+":218"), Constant("JSON_UNESCAPED_UNICODE", file+":218")}, file+":218")))}, file+":218"))
+		Echo(Call("e", []Value{Value(ToStr(Call("json_encode", []Value{Rv(s, "__bootWords", file+":220"), Constant("JSON_UNESCAPED_UNICODE", file+":220")}, file+":220")))}, file+":220"))
 		Echo("\" role=\"status\" aria-live=\"polite\"><svg class=\"app-bar-boot-clock\" viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"8\" cy=\"8\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M8 4v4l2.6 1.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span class=\"app-bar-boot-label\">")
-		Echo(SCall("Lang", "e", []Value{Value("shell.bar.starting")}, file+":218"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.bar.starting")}, file+":220"))
 		Echo("</span><small class=\"app-bar-boot-step\" data-boot-step>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.boot.page")}, file+":218"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.boot.page")}, file+":220"))
 		Echo("</small></span>\n  <script src=\"")
-		Echo(Rv(s, "R", file+":219"))
+		Echo(Rv(s, "R", file+":221"))
 		Echo("assets/js/app-boot.js\"></script>\n")
 	}
 	Echo("  <span class=\"app-bar-links\" aria-hidden=\"true\"></span>\n  <button type=\"button\" class=\"app-bar-btn app-bar-palette\" data-palette-open aria-haspopup=\"dialog\" hidden><i class=\"bi bi-search\" aria-hidden=\"true\"></i><span class=\"app-bar-btn-label\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.palette.button")}, file+":222"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.palette.button")}, file+":224"))
 	Echo("</span></button>\n  <button type=\"button\" class=\"app-bar-btn app-bar-help\" data-help-open aria-expanded=\"false\" title=\"Help (F1)\" hidden><i class=\"bi bi-question-circle\" aria-hidden=\"true\"></i><span class=\"app-bar-btn-label\">Help</span></button>\n")
-	if ToBool(Value(!StrictEq(Rv(s, "__offlineData", file+":224"), Value(nil)))) {
+	if ToBool(Value(!StrictEq(Rv(s, "__offlineData", file+":226"), Value(nil)))) {
 		Echo("  <button type=\"button\" class=\"app-bar-btn app-bar-offline\" data-offline aria-live=\"polite\" hidden><i class=\"bi bi-cloud-arrow-down\" aria-hidden=\"true\"></i><span class=\"app-bar-btn-label\" data-offline-label>")
-		Echo(SCall("Lang", "e", []Value{Value("shell.offline.save")}, file+":225"))
+		Echo(SCall("Lang", "e", []Value{Value("shell.offline.save")}, file+":227"))
 		Echo("</span></button>\n")
 	}
 	Echo("  <button type=\"button\" class=\"app-bar-btn app-bar-settings\" data-settings-open aria-haspopup=\"dialog\" aria-expanded=\"false\" title=\"Settings (Ctrl+,)\" hidden><i class=\"bi bi-gear\" aria-hidden=\"true\"></i><span class=\"app-bar-btn-label\">Settings</span></button>\n  <button type=\"button\" class=\"app-bar-fs\" data-fs-cycle aria-pressed=\"false\" hidden><i class=\"bi bi-fullscreen\" aria-hidden=\"true\"></i><span class=\"app-bar-fs-label\">Full screen</span></button>\n  <details class=\"app-bar-more\" data-bar-more>\n    <summary title=\"")
-	Echo(SCall("Lang", "e", []Value{Value("shell.bar.more.title")}, file+":230"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.bar.more.title")}, file+":232"))
 	Echo("\"><i class=\"bi bi-three-dots-vertical app-bar-more-dots\" aria-hidden=\"true\"></i><i class=\"bi bi-list app-bar-more-burger\" aria-hidden=\"true\"></i><span class=\"visually-hidden\">")
-	Echo(SCall("Lang", "e", []Value{Value("shell.bar.more")}, file+":230"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.bar.more")}, file+":232"))
 	Echo("</span></summary>\n    <div class=\"app-bar-more-menu\">\n      <a class=\"app-bar-more-item\" href=\"")
-	Echo(Call("e", []Value{Rv(s, "__site", file+":232")}, file+":232"))
+	Echo(Call("e", []Value{Rv(s, "__site", file+":234")}, file+":234"))
 	Echo("/\"")
 	Echo(func() Value {
-		if ToBool(Value(!StrictEq(Rv(s, "edition", file+":232"), Value(nil)))) {
+		if ToBool(Value(!StrictEq(Rv(s, "edition", file+":234"), Value(nil)))) {
 			return Value(" target=\"_blank\" rel=\"noopener\"")
 		}
 		return Value("")
 	}())
 	Echo("><i class=\"bi bi-house\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.bar.home")}, file+":232"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.bar.home")}, file+":234"))
 	Echo("</a>\n      <button type=\"button\" class=\"app-bar-more-item app-bar-more-find\" data-bar-more-click=\"[data-palette-open]\"><i class=\"bi bi-search\" aria-hidden=\"true\"></i> ")
-	Echo(SCall("Lang", "e", []Value{Value("shell.palette.button")}, file+":233"))
+	Echo(SCall("Lang", "e", []Value{Value("shell.palette.button")}, file+":235"))
 	Echo("</button>\n    </div>\n  </details>\n  <script>\n  (function () {\n    /* as the site's app-bar.inc: closes on a click elsewhere or Esc; on a phone (the burger) it lists the bar buttons the CSS folds away */\n    var d = document.querySelector('[data-bar-more]');\n    if (!d) return;\n    document.addEventListener('click', function (ev) { if (d.open && !d.contains(ev.target)) d.open = false; });\n    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });\n    var folded = function () { var s = d.querySelector('summary'); return !!(s && s.querySelector('.app-bar-more-burger') && getComputedStyle(s.querySelector('.app-bar-more-burger')).display !== 'none'); };\n    var mirror = function () {\n      var menu = d.querySelector('.app-bar-more-menu'); if (!menu) return;\n      [].forEach.call(menu.querySelectorAll('[data-bar-mirror]'), function (n) { n.remove(); });\n      if (!folded()) return;\n      var anchor = menu.querySelector('.app-bar-more-find') || menu.firstElementChild, after = anchor;\n      var add = function (icon, label, extra, onClick, pressed) {\n        var it = document.createElement('button');\n        it.type = 'button'; it.className = 'app-bar-more-item'; it.setAttribute('data-bar-mirror', '');\n        if (pressed) it.setAttribute('aria-pressed', 'true');\n        if (icon) { var i = document.createElement('i'); i.className = icon; i.setAttribute('aria-hidden', 'true'); it.append(i, ' '); }\n        it.append(label);\n        if (extra) { var n = document.createElement('span'); n.className = 'n'; n.textContent = extra; it.append(n); }\n        it.addEventListener('click', function () { d.open = false; onClick(); });\n        if (after && after.parentNode === menu) after.after(it); else menu.prepend(it);\n        after = it;\n      };\n      var bar = d.closest('.app-bar');\n      [].forEach.call(bar.querySelectorAll(':scope > button'), function (b) {\n        if (b.hidden || b.hasAttribute('data-tool-open') || b.hasAttribute('data-palette-open')) return;\n        var ic = b.querySelector('i.bi'), lab = b.querySelector('.app-bar-btn-label, .app-bar-fs-label, [data-offline-label]');\n        var text = ((lab && lab.textContent) || b.getAttribute('aria-label') || b.getAttribute('title') || b.getAttribute('data-bs-original-title') || '').trim();\n        if (!text) return;\n        var cnt = b.querySelector('[data-problems-count]'), extra = cnt ? cnt.textContent.trim() : '';\n        add(ic ? ic.className : '', text, extra, function () { b.click(); }, b.getAttribute('aria-expanded') === 'true' || b.getAttribute('aria-pressed') === 'true');\n      });\n    };\n    d.addEventListener('toggle', function () { if (d.open) mirror(); });\n    d.addEventListener('click', function (ev) {\n      var b = ev.target.closest('[data-bar-more-click]');\n      if (!b) return;\n      d.open = false;\n      var real = document.querySelector(b.getAttribute('data-bar-more-click'));\n      if (real) real.click();\n    });\n  })();\n  </script>\n</header>\n")
-	_ = Include(Value(ToStr(Rv(s, "__appDir", file+":281"))+"/ui.inc"), s, false, file+":281")
-	_ = Include(Cat(Value(dir), Value("/site/core/components/app-settings.inc")), s, false, file+":282")
+	if ToBool(Rv(s, "__wsCfg", file+":283")) {
+		_ = s.Set("__pp", func() Value {
+			if t := Idxq(Arr(Item{1, Value("cadcraft"), Arr(Item{0, nil, Value("grid")}, Item{0, nil, Value("4.625rem")})}, Item{1, Value("modelcraft"), Arr(Item{0, nil, Value("axes")}, Item{0, nil, Value("0rem")})}, Item{1, Value("partcraft"), Arr(Item{0, nil, Value("planes")}, Item{0, nil, Value("0rem")})}), Idx(Rv(s, "app", file+":287"), Value("slug"), file+":287")); t != nil {
+				return t
+			}
+			return Arr(Item{0, nil, Value("plain")}, Item{0, nil, Value("0rem")})
+		}())
+		Echo("<div class=\"ws-prepaint\" aria-hidden=\"true\" data-pp-view=\"")
+		Echo(Call("e", []Value{Idx(Rv(s, "__pp", file+":288"), int64(0), file+":288")}, file+":288"))
+		Echo("\" style=\"--pp-cmd:")
+		Echo(Call("e", []Value{Idx(Rv(s, "__pp", file+":288"), int64(1), file+":288")}, file+":288"))
+		Echo("\">\n  <span class=\"pp-tabs\"></span><span class=\"pp-ribbon\"></span><span class=\"pp-options\"></span>\n  <span class=\"pp-left\"><i></i></span><span class=\"pp-view\"><i></i></span><span class=\"pp-right\"><i></i></span>\n  <span class=\"pp-cmd\"></span><span class=\"pp-status\"></span>\n</div>\n<script>(function(){try{\n  var H=document.documentElement,w=H.getAttribute('data-cc-ws-boot'),pp=document.currentScript.previousElementSibling;if(!w||!pp)return;\n  var all=JSON.parse(localStorage.getItem('cc-ws-frame')||'{}')||{},key=location.pathname.split('/').slice(1,3).join('/')+'|'+w+'|'+(H.getAttribute('data-space')||'')+(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'d':'l'),f=all[key];\n  if(!f||!f.boxes||!f.boxes.length||!(f.vw>0)||!(f.vh>0))return;\n  var top=f.top||0,vh=f.vh-top,html='';\n  for(var i=0;i<f.boxes.length;i++){var b=f.boxes[i],s='',r=f.vw-b.l-b.w,t=b.t-top,bo=f.vh-b.t-b.h;\n    if(b.w>f.vw*0.5)s+='left:'+b.l+'px;right:'+r+'px;';else if(b.l+b.w/2<f.vw/2)s+='left:'+b.l+'px;width:'+b.w+'px;';else s+='right:'+r+'px;width:'+b.w+'px;';\n    if(b.h>vh*0.5)s+='top:'+t+'px;bottom:'+bo+'px;';else if(t+b.h/2<vh/2)s+='top:'+t+'px;height:'+b.h+'px;';else s+='bottom:'+bo+'px;height:'+b.h+'px;';\n    s+='background-color:'+b.c+';';if(b.bt)s+='border-top:1px solid '+b.bt+';';if(b.br)s+='border-right:1px solid '+b.br+';';if(b.bb)s+='border-bottom:1px solid '+b.bb+';';if(b.bl)s+='border-left:1px solid '+b.bl+';';\n    html+='<span class=\"pp-box'+(b.v?' pp-grid':'')+'\" style=\"'+s.replace(/[<>\"]/g,'')+'\"></span>';}\n  pp.innerHTML=html;pp.className='ws-prepaint is-replay';pp.style.top=top+'px';pp.style.backgroundColor=String(f.bg||'').replace(/[<>\"]/g,'');H.setAttribute('data-cc-frame','1');\n}catch(e){}})()</script>\n")
+	}
+	_ = Include(Value(ToStr(Rv(s, "__appDir", file+":306"))+"/ui.inc"), s, false, file+":306")
+	_ = Include(Cat(Value(dir), Value("/site/core/components/app-settings.inc")), s, false, file+":307")
 	Echo("<aside class=\"help-panel\" data-help-panel role=\"complementary\" aria-label=\"Help\" data-os-default=\"windows\"")
 	Echo(func() Value {
-		if ToBool(Value(!StrictEq(Rv(s, "edition", file+":283"), Value(nil)))) {
-			return Cat(Cat(Value(" data-site=\""), Call("e", []Value{Rv(s, "__site", file+":283")}, file+":283")), Value("\""))
+		if ToBool(Value(!StrictEq(Rv(s, "edition", file+":308"), Value(nil)))) {
+			return Cat(Cat(Value(" data-site=\""), Call("e", []Value{Rv(s, "__site", file+":308")}, file+":308")), Value("\""))
 		}
 		return Value("")
 	}())
 	Echo(" hidden></aside>\n")
-	Echo(SCall("Lang", "bootTag", []Value{}, file+":284"))
-	if ToBool(Value(!StrictEq(Rv(s, "__editionData", file+":285"), Value(nil)))) {
+	_ = s.Set("__siteHost", Call("preg_replace", []Value{Value("~^[a-z]+://~"), Value(""), Rv(s, "__site", file+":313")}, file+":313"))
+	Echo("<dialog class=\"about-dialog\" data-about aria-labelledby=\"cc-about-title\" data-support=\"/support\" data-app=\"")
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":314"), Value("slug"), file+":314")}, file+":314"))
+	Echo("\" data-name=\"")
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":314"), Value("name"), file+":314")}, file+":314"))
+	Echo("\">\n  <div class=\"about-head\">\n    <span class=\"about-brand\"><span class=\"about-mark\" data-about-mark aria-hidden=\"true\"></span>\n      <h2 id=\"cc-about-title\">")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.title"), Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":317"), Value("name"), file+":317")})}, file+":317"))
+	Echo("</h2></span>\n    <button type=\"button\" class=\"help-icon\" data-about-close aria-label=\"")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.close")}, file+":318"))
+	Echo("\" title=\"")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.close")}, file+":318"))
+	Echo("\"><i class=\"bi bi-x-lg\" aria-hidden=\"true\"></i></button>\n  </div>\n  <dl class=\"about-facts\" data-about-facts>\n    <dt>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.app")}, file+":321"))
+	Echo("</dt><dd>")
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":321"), Value("name"), file+":321")}, file+":321"))
+	Echo("</dd>\n    <dt>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.edition")}, file+":322"))
+	Echo("</dt><dd data-about-edition>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.edition.web")}, file+":322"))
+	Echo("</dd>\n    <dt>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.version")}, file+":323"))
+	Echo("</dt><dd data-about-version>")
+	Echo(Call("e", []Value{Value(ToStr(func() Value {
+		if t := Vq(s, "edition"); t != nil {
+			return t
+		}
+		return Rv(s, "__ver", file+":323")
+	}()))}, file+":323"))
+	Echo("</dd>\n    <dt>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.home")}, file+":324"))
+	Echo("</dt><dd><a href=\"")
+	Echo(Call("e", []Value{Rv(s, "__site", file+":324")}, file+":324"))
+	Echo("/\" target=\"_blank\" rel=\"noopener\">")
+	Echo(Call("e", []Value{Rv(s, "__siteHost", file+":324")}, file+":324"))
+	Echo("</a></dd>\n  </dl>\n  <h3 class=\"about-sub\">")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.report")}, file+":326"))
+	Echo("</h3>\n  <form class=\"about-form\" data-about-form method=\"post\" action=\"")
+	Echo(Call("e", []Value{Rv(s, "__site", file+":327")}, file+":327"))
+	Echo("/api/contact\" enctype=\"multipart/form-data\" novalidate>\n    <input type=\"hidden\" name=\"form_id\" value=\"contact\">\n    <input type=\"hidden\" name=\"return\" value=\"/support\">\n    <input type=\"hidden\" name=\"topic\" value=\"bug\">\n    <input type=\"hidden\" name=\"message\" data-about-message>\n    <div class=\"about-row\">\n      <label><span>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.name")}, file+":333"))
+	Echo("</span><input type=\"text\" name=\"name\" required maxlength=\"120\" autocomplete=\"name\" value=\"\"></label>\n      <label><span>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.email")}, file+":334"))
+	Echo("</span><input type=\"email\" name=\"email\" required maxlength=\"190\" autocomplete=\"email\" value=\"\"></label>\n    </div>\n    <label><span>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.what")}, file+":336"))
+	Echo("</span><textarea data-about-text required maxlength=\"4200\" rows=\"5\" placeholder=\"")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.what.hint")}, file+":336"))
+	Echo("\"></textarea></label>\n    <fieldset class=\"about-assist\" data-about-assist hidden>\n      <label class=\"about-check\"><input type=\"checkbox\" data-about-steps checked> <span>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.assist.steps")}, file+":338"))
+	Echo("</span></label>\n      <details class=\"about-see\"><summary>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.assist.steps.see")}, file+":339"))
+	Echo("</summary><pre data-about-steps-view></pre></details>\n      <label class=\"about-check\"><input type=\"checkbox\" data-about-excerpt> <span>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.assist.excerpt")}, file+":340"))
+	Echo("</span></label>\n      <details class=\"about-see\"><summary>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.assist.excerpt.see")}, file+":341"))
+	Echo("</summary><pre data-about-excerpt-view></pre></details>\n      <p class=\"about-hint\">")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.assist.note")}, file+":342"))
+	Echo("</p>\n    </fieldset>\n    <p class=\"about-status\" role=\"status\" data-about-status hidden></p>\n    <p class=\"about-status\" data-about-followed hidden><a href=\"")
+	Echo(Call("e", []Value{Rv(s, "__site", file+":345")}, file+":345"))
+	Echo("/suggest\" data-about-follow target=\"_blank\" rel=\"noopener\">")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.assist.follow")}, file+":345"))
+	Echo("</a></p>\n    <div class=\"about-foot\">\n      <button type=\"submit\" class=\"btn-plot\" data-about-send>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.send")}, file+":347"))
+	Echo("</button>\n      <a href=\"")
+	Echo(Call("e", []Value{Rv(s, "__site", file+":348")}, file+":348"))
+	Echo("/support\" target=\"_blank\" rel=\"noopener\">")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.support")}, file+":348"))
+	Echo("</a>\n    </div>\n    <p class=\"about-hint\">")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.privacy")}, file+":350"))
+	Echo("</p>\n  </form>\n  <p class=\"about-offline\" data-about-offline hidden>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.about.offline")}, file+":352"))
+	Echo(" <a href=\"")
+	Echo(Call("e", []Value{Rv(s, "__site", file+":352")}, file+":352"))
+	Echo("/support\" target=\"_blank\" rel=\"noopener\">")
+	Echo(Call("e", []Value{Rv(s, "__siteHost", file+":352")}, file+":352"))
+	Echo("/support</a></p>\n</dialog>\n")
+	Echo("<aside class=\"newhere tour-toast\" data-newhere popover=\"manual\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"nh-title\" data-app=\"")
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":355"), Value("slug"), file+":355")}, file+":355"))
+	Echo("\" data-name=\"")
+	Echo(Call("e", []Value{Idx(Rv(s, "app", file+":355"), Value("name"), file+":355")}, file+":355"))
+	Echo("\">\n  <div class=\"nh-head\">\n    <p class=\"nh-step\" data-newhere-step></p>\n    <button type=\"button\" class=\"help-icon\" data-newhere-close aria-label=\"")
+	Echo(SCall("Lang", "e", []Value{Value("shell.newhere.close")}, file+":358"))
+	Echo("\" title=\"")
+	Echo(SCall("Lang", "e", []Value{Value("shell.newhere.close")}, file+":358"))
+	Echo("\"><i class=\"bi bi-x-lg\" aria-hidden=\"true\"></i></button>\n  </div>\n  <h2 class=\"nh-title\" id=\"nh-title\" data-newhere-title>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.newhere.title")}, file+":360"))
+	Echo("</h2>\n  <div class=\"nh-body\" data-newhere-body></div>\n  <ol class=\"nh-dots\" data-newhere-dots aria-hidden=\"true\"></ol>\n  <div class=\"nh-foot\">\n    <button type=\"button\" class=\"nh-btn nh-quiet\" data-newhere-skip>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.newhere.skip")}, file+":364"))
+	Echo("</button>\n    <span class=\"nh-grow\"></span>\n    <button type=\"button\" class=\"nh-btn\" data-newhere-back hidden>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.newhere.back")}, file+":366"))
+	Echo("</button>\n    <button type=\"button\" class=\"nh-btn nh-primary\" data-newhere-next>")
+	Echo(SCall("Lang", "e", []Value{Value("shell.newhere.next")}, file+":367"))
+	Echo("</button>\n  </div>\n</aside>\n<div class=\"newhere-ring\" data-newhere-ring popover=\"manual\" aria-hidden=\"true\"></div>\n")
+	Echo(SCall("Lang", "bootTag", []Value{}, file+":371"))
+	if ToBool(Value(!StrictEq(Rv(s, "__editionData", file+":372"), Value(nil)))) {
 		Echo("<script type=\"application/json\" id=\"cc-edition\">")
-		Echo(Call("json_embed", []Value{Rv(s, "__editionData", file+":286")}, file+":286"))
+		Echo(Call("json_embed", []Value{Rv(s, "__editionData", file+":373")}, file+":373"))
 		Echo("</script>\n<script type=\"application/json\" id=\"cc-offline\">")
-		Echo(Call("json_embed", []Value{Rv(s, "__offlineData", file+":287")}, file+":287"))
+		Echo(Call("json_embed", []Value{Rv(s, "__offlineData", file+":374")}, file+":374"))
 		Echo("</script>\n")
-		Echo(SCall("Lang", "printedTag", []Value{}, file+":288"))
+		Echo(SCall("Lang", "printedTag", []Value{}, file+":375"))
 		Echo("<script src=\"")
-		Echo(Rv(s, "R", file+":289"))
+		Echo(Rv(s, "R", file+":376"))
 		Echo("assets/js/app-lang-boot.js\"></script>\n")
 	}
-	for _, kv10 := range Iter(Call("devshell_shell_js", []Value{Rv(s, "__panels", file+":291"), Value(!StrictEq(Rv(s, "__offlineData", file+":291"), Value(nil)))}, file+":291"), file+":291") {
+	for _, kv10 := range Iter(Call("devshell_shell_js", []Value{Rv(s, "__panels", file+":378"), Value(!StrictEq(Rv(s, "__offlineData", file+":378"), Value(nil)))}, file+":378"), file+":378") {
 		_ = s.Set("__s", kv10.V)
 		Echo("<script src=\"")
-		Echo(Call("e", []Value{Rv(s, "__s", file+":292")}, file+":292"))
+		Echo(Call("e", []Value{Rv(s, "__s", file+":379")}, file+":379"))
 		Echo("\" defer></script>\n")
 	}
-	if ToBool(Value(!StrictEq(s.Set("__phone", SCall("AppBuilds", "phone", []Value{Rv(s, "__build", file+":294")}, file+":294")), Value(nil)))) {
+	if ToBool(Value(!StrictEq(s.Set("__phone", SCall("AppBuilds", "phone", []Value{Rv(s, "__build", file+":381")}, file+":381")), Value(nil)))) {
 		Echo("<script type=\"application/json\" id=\"cc-phone\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":295"), Value("slug"), file+":295")}, Item{1, Value("phone"), Value(ToObj(Rv(s, "__phone", file+":295")))})}, file+":295"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":382"), Value("slug"), file+":382")}, Item{1, Value("phone"), Value(ToObj(Rv(s, "__phone", file+":382")))})}, file+":382"))
 		Echo("</script>\n<script src=\"")
-		Echo(Rv(s, "R", file+":296"))
+		Echo(Rv(s, "R", file+":383"))
 		Echo("assets/js/app-phone.js\" defer></script>\n")
 	}
-	if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":298"), Value("is_dev"), file+":298")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":298"))), Value("0.12.1"), Value(">=")}, file+":298")))) {
+	if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":385"), Value("is_dev"), file+":385")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":385"))), Value("0.12.1"), Value(">=")}, file+":385")))) {
 		Echo("<script src=\"")
-		Echo(Rv(s, "R", file+":299"))
+		Echo(Rv(s, "R", file+":386"))
 		Echo("assets/js/app-crosshair.js\" defer></script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":300"))
+		Echo(Rv(s, "R", file+":387"))
 		Echo("assets/js/app-toolbar-tear.js\"></script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":301"))
+		Echo(Rv(s, "R", file+":388"))
 		Echo("assets/js/app-fit.js\"></script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":302"))
+		Echo(Rv(s, "R", file+":389"))
 		Echo("assets/js/app-import-units.js\"></script>\n")
 	}
 	Echo("<script type=\"module\" src=\"")
-	Echo(Rv(s, "R", file+":304"))
+	Echo(Rv(s, "R", file+":391"))
 	Echo("assets/js/help-panel.js\"></script>\n")
-	if ToBool(Rv(s, "__wsCfg", file+":305")) {
+	if ToBool(Rv(s, "__wsCfg", file+":392")) {
 		Echo("<script type=\"application/json\" id=\"cc-workspace\">")
-		Echo(Call("json_embed", []Value{Rv(s, "__wsCfg", file+":306")}, file+":306"))
+		Echo(Call("json_embed", []Value{Rv(s, "__wsCfg", file+":393")}, file+":393"))
 		Echo("</script>\n")
 	}
-	if ToBool(SCall("AppBuilds", "propgrid", []Value{Rv(s, "__build", file+":308")}, file+":308")) {
+	if ToBool(SCall("AppBuilds", "propgrid", []Value{Rv(s, "__build", file+":395")}, file+":395")) {
 		Echo("<script src=\"")
-		Echo(Rv(s, "R", file+":309"))
+		Echo(Rv(s, "R", file+":396"))
 		Echo("assets/js/app-propgrid.js\" defer></script>\n")
 	}
-	if ToBool(s.Set("__input", SCall("AppBuilds", "input", []Value{Rv(s, "__build", file+":311")}, file+":311"))) {
+	if ToBool(s.Set("__input", SCall("AppBuilds", "input", []Value{Rv(s, "__build", file+":398")}, file+":398"))) {
 		Echo("<script type=\"application/json\" id=\"cc-input\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":312"), Value("slug"), file+":312")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":312"), Value("name"), file+":312")}, Item{1, Value("registry"), Rv(s, "__input", file+":312")}, Item{1, Value("lab"), Value(ToBool(Idx(Rv(s, "__build", file+":312"), Value("is_dev"), file+":312")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":312"))), Value("0.12.1"), Value(">=")}, file+":312")))})}, file+":312"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":399"), Value("slug"), file+":399")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":399"), Value("name"), file+":399")}, Item{1, Value("registry"), Rv(s, "__input", file+":399")}, Item{1, Value("lab"), Value(ToBool(Idx(Rv(s, "__build", file+":399"), Value("is_dev"), file+":399")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":399"))), Value("0.12.1"), Value(">=")}, file+":399")))})}, file+":399"))
 		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":313"))
+		Echo(Rv(s, "R", file+":400"))
 		Echo("assets/js/app-input-ui.js\"></script>\n")
 	}
-	if ToBool(SCall("AppBuilds", "hardware", []Value{Rv(s, "__build", file+":315")}, file+":315")) {
+	if ToBool(SCall("AppBuilds", "hardware", []Value{Rv(s, "__build", file+":402")}, file+":402")) {
 		Echo("<script type=\"application/json\" id=\"cc-hardware\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":316"), Value("slug"), file+":316")}, Item{1, Value("build"), Value(ToStr(Rv(s, "__ver", file+":316")))})}, file+":316"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":403"), Value("slug"), file+":403")}, Item{1, Value("build"), Value(ToStr(Rv(s, "__ver", file+":403")))})}, file+":403"))
 		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":317"))
+		Echo(Rv(s, "R", file+":404"))
 		Echo("assets/js/app-hardware.js\"></script>\n")
 	}
-	if ToBool(SCall("AppBuilds", "problems", []Value{Rv(s, "__build", file+":319")}, file+":319")) {
+	if ToBool(SCall("AppBuilds", "problems", []Value{Rv(s, "__build", file+":406")}, file+":406")) {
 		Echo("<script type=\"application/json\" id=\"cc-problems\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":320"), Value("slug"), file+":320")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":320"), Value("name"), file+":320")}, Item{1, Value("panel"), func() Value {
-			if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":320"), Value("is_dev"), file+":320")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":320"))), Value("0.12.1"), Value(">=")}, file+":320")))) {
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":407"), Value("slug"), file+":407")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":407"), Value("name"), file+":407")}, Item{1, Value("panel"), func() Value {
+			if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":407"), Value("is_dev"), file+":407")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":407"))), Value("0.12.1"), Value(">=")}, file+":407")))) {
 				return int64(2)
 			}
 			return int64(1)
-		}()})}, file+":320"))
+		}()})}, file+":407"))
 		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":321"))
+		Echo(Rv(s, "R", file+":408"))
 		Echo("assets/js/app-problems.js\"></script>\n")
 	}
-	if ToBool(SCall("AppBuilds", "devices", []Value{Rv(s, "__build", file+":323")}, file+":323")) {
+	if ToBool(SCall("AppBuilds", "devices", []Value{Rv(s, "__build", file+":410")}, file+":410")) {
 		Echo("<script type=\"application/json\" id=\"cc-devices\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":324"), Value("slug"), file+":324")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":324"), Value("name"), file+":324")})}, file+":324"))
-		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":325"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":411"), Value("slug"), file+":411")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":411"), Value("name"), file+":411")})}, file+":411"))
+		Echo("</script>\n<script type=\"application/json\" id=\"cc-pen\">")
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("on"), Value(true)})}, file+":412"))
+		Echo("</script>")
+		Echo("<script type=\"module\" src=\"")
+		Echo(Rv(s, "R", file+":413"))
 		Echo("assets/js/app-devices-ui.js\"></script>\n")
 	}
-	if ToBool(Value(ToBool(Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":327"), Value("/addons.js"))}, file+":327")) && ToBool(Value(!StrictEq(func() Value {
+	if ToBool(Value(ToBool(Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":415"), Value("/addons.js"))}, file+":415")) && ToBool(Value(!StrictEq(func() Value {
 		if t := Idxq(Vq(s, "__manifest"), Value("addons")); t != nil {
 			return t
 		}
 		return Value(nil)
 	}(), Value("own")))))) {
 		Echo("<script type=\"application/json\" id=\"cc-addons\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":328"), Value("slug"), file+":328")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":328"), Value("name"), file+":328")}, Item{1, Value("build"), Idx(Rv(s, "__build", file+":328"), Value("url"), file+":328")}, Item{1, Value("bundled"), Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":328"), Value("/addons/index.json"))}, file+":328")}, Item{1, Value("apiVersion"), func() Value {
-			if ToBool(SCall("AppBuilds", "problems", []Value{Rv(s, "__build", file+":329")}, file+":329")) {
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":416"), Value("slug"), file+":416")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":416"), Value("name"), file+":416")}, Item{1, Value("build"), Idx(Rv(s, "__build", file+":416"), Value("url"), file+":416")}, Item{1, Value("bundled"), Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":416"), Value("/addons/index.json"))}, file+":416")}, Item{1, Value("apiVersion"), func() Value {
+			if ToBool(SCall("AppBuilds", "problems", []Value{Rv(s, "__build", file+":417")}, file+":417")) {
 				return func() Value {
-					if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":329"), Value("is_dev"), file+":329")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":329"))), Value("0.12.1"), Value(">=")}, file+":329")))) {
+					if ToBool(Value(ToBool(Idx(Rv(s, "__build", file+":417"), Value("is_dev"), file+":417")) || ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":417"))), Value("0.12.1"), Value(">=")}, file+":417")))) {
 						return Value("1.5")
 					}
 					return func() Value {
-						if ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":329"))), Value("0.9"), Value(">=")}, file+":329")) {
+						if ToBool(Call("version_compare", []Value{Value(ToStr(Rv(s, "__ver", file+":417"))), Value("0.9"), Value(">=")}, file+":417")) {
 							return Value("1.4")
 						}
 						return Value("1.3")
@@ -584,40 +697,40 @@ func tpl_devshell_render_php(s *Scope, file string) Value {
 				}()
 			}
 			return Value("1.0")
-		}()})}, file+":328"))
+		}()})}, file+":416"))
 		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":330"))
+		Echo(Rv(s, "R", file+":418"))
 		Echo("assets/js/app-addons.js\"></script>\n")
 	}
-	if ToBool(Value(ToBool(Value(!StrictEq(Rv(s, "edition", file+":332"), Value(nil)))) && ToBool(Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":332"), Value("/addons.js"))}, file+":332")))) {
+	if ToBool(Value(ToBool(Value(!StrictEq(Rv(s, "edition", file+":420"), Value(nil)))) && ToBool(Call("is_file", []Value{Cat(Rv(s, "__appDir", file+":420"), Value("/addons.js"))}, file+":420")))) {
 		Echo("<script type=\"application/json\" id=\"cc-addons-account\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":333"), Value("slug"), file+":333")}, Item{1, Value("build"), Idx(Rv(s, "__build", file+":333"), Value("url"), file+":333")}, Item{1, Value("site"), Rv(s, "__site", file+":333")}, Item{1, Value("edition"), Value("custom")}, Item{1, Value("paid"), Arr()})}, file+":333"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":421"), Value("slug"), file+":421")}, Item{1, Value("build"), Idx(Rv(s, "__build", file+":421"), Value("url"), file+":421")}, Item{1, Value("site"), Rv(s, "__site", file+":421")}, Item{1, Value("edition"), Value("custom")}, Item{1, Value("paid"), Arr()})}, file+":421"))
 		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":334"))
+		Echo(Rv(s, "R", file+":422"))
 		Echo("assets/js/app-addons-account-mount.js\"></script>\n")
 	}
-	for _, kv11 := range Iter(SCall("AppBuilds", "extras", []Value{Rv(s, "__build", file+":336")}, file+":336"), file+":336") {
+	for _, kv11 := range Iter(SCall("AppBuilds", "extras", []Value{Rv(s, "__build", file+":424")}, file+":424"), file+":424") {
 		_ = s.Set("__x", kv11.V)
 		Echo("<script type=\"application/json\" id=\"cc-")
-		Echo(Rv(s, "__x", file+":337"))
+		Echo(Rv(s, "__x", file+":425"))
 		Echo("\">")
-		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":337"), Value("slug"), file+":337")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":337"), Value("name"), file+":337")})}, file+":337"))
+		Echo(Call("json_embed", []Value{Arr(Item{1, Value("app"), Idx(Rv(s, "app", file+":425"), Value("slug"), file+":425")}, Item{1, Value("appName"), Idx(Rv(s, "app", file+":425"), Value("name"), file+":425")})}, file+":425"))
 		Echo("</script>\n<script type=\"module\" src=\"")
-		Echo(Rv(s, "R", file+":338"))
+		Echo(Rv(s, "R", file+":426"))
 		Echo("assets/js/app-")
-		Echo(Rv(s, "__x", file+":338"))
+		Echo(Rv(s, "__x", file+":426"))
 		Echo(".js\"></script>\n")
 	}
 	Echo("</body>\n</html>\n")
-	_ = s.Set("html", Value(ToStr(Call("ob_get_clean", []Value{}, file+":343"))))
-	if ToBool(Value(!StrictEq(Rv(s, "out", file+":344"), Value(nil)))) {
-		if ToBool(Value(StrictEq(Call("file_put_contents", []Value{Rv(s, "out", file+":345"), Rv(s, "html", file+":345")}, file+":345"), Value(false)))) {
-			_ = Call("fwrite", []Value{Constant("STDERR", file+":345"), Value("devshell: cannot write " + ToStr(Rv(s, "out\\n", file+":345")))}, file+":345")
+	_ = s.Set("html", Value(ToStr(Call("ob_get_clean", []Value{}, file+":431"))))
+	if ToBool(Value(!StrictEq(Rv(s, "out", file+":432"), Value(nil)))) {
+		if ToBool(Value(StrictEq(Call("file_put_contents", []Value{Rv(s, "out", file+":433"), Rv(s, "html", file+":433")}, file+":433"), Value(false)))) {
+			_ = Call("fwrite", []Value{Constant("STDERR", file+":433"), Value("devshell: cannot write " + ToStr(Rv(s, "out\\n", file+":433")))}, file+":433")
 			_ = DoExit(int64(1))
 		}
-		_ = Call("fwrite", []Value{Constant("STDERR", file+":346"), Cat(Cat(Cat(Cat(Value("devshell: wrote "+ToStr(Rv(s, "out", file+":346"))+" ("), Call("strlen", []Value{Rv(s, "html", file+":346")}, file+":346")), Value(" bytes, ")), SCall("Lang", "locale", []Value{}, file+":346")), Value(")\n"))}, file+":346")
+		_ = Call("fwrite", []Value{Constant("STDERR", file+":434"), Cat(Cat(Cat(Cat(Value("devshell: wrote "+ToStr(Rv(s, "out", file+":434"))+" ("), Call("strlen", []Value{Rv(s, "html", file+":434")}, file+":434")), Value(" bytes, ")), SCall("Lang", "locale", []Value{}, file+":434")), Value(")\n"))}, file+":434")
 	} else {
-		Echo(Rv(s, "html", file+":348"))
+		Echo(Rv(s, "html", file+":436"))
 	}
 	return int64(1)
 }

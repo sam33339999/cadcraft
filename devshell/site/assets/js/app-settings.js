@@ -675,7 +675,12 @@
           }
           var h = headOf(secs[i], c.heading); if (!h) continue;
           var id2 = secs[i].getAttribute('data-af-id') || secKey(secs[i], i);
-          noteDefault(c, id2, secs[i]); out.push({ id: id2, head: h, members: Array.prototype.filter.call(secs[i].children, function (x) { return x !== h; }) });
+          // FX.727 (s-2340): a section marked data-af-free shows what is selected (TakeoffCraft's Item, Mark, Note). It starts open, only its own heading
+          // folds it, and opening another section never shuts it: the properties of what you just clicked must not come up folded. Its state has its own
+          // key (".free"), so a "closed" the one-open rule saved for it before does not count.
+          var free = secs[i].hasAttribute('data-af-free');
+          if (free) { id2 += '.free'; c.defOpen = c.defOpen || {}; c.defOpen[id2] = true; }
+          noteDefault(c, id2, secs[i]); out.push({ id: id2, head: h, free: free, members: Array.prototype.filter.call(secs[i].children, function (x) { return x !== h; }) });
         }
       }
       return out;
@@ -717,12 +722,12 @@
       // (a host that sets window.ccAutoFocusAllowNone, SuperCad Studio, lets every section be folded: nothing opens by itself)
       // 2026-11-09: on the first pass only the classic folds count (a sub-section that starts open must not leave the panel's own first section closed, as /use shows it); afterwards any open fold does (opening a sub-section closes the first one, and it must stay closed)
       var firstPass = !c.passed; c.passed = true;
-      if (!window.ccAutoFocusAllowNone && !c.manual && seen.length && !seen.some(function (u) { return (!firstPass || !u.ext) && isOpen(c, u.id); })) setOpen(c, (seen.filter(function (u) { return u.id === c.defaultId; })[0] || seen.filter(function (u) { return !u.ext; })[0] || seen[0]).id, true);
+      if (!window.ccAutoFocusAllowNone && !c.manual && seen.length && !seen.some(function (u) { return !u.free && (!firstPass || !u.ext) && isOpen(c, u.id); }) && seen.some(function (u) { return !u.free; })) setOpen(c, (seen.filter(function (u) { return u.id === c.defaultId; })[0] || seen.filter(function (u) { return !u.ext && !u.free; })[0] || seen.filter(function (u) { return !u.free; })[0]).id, true);
       paint(c, us);
     }
     function open(c, id, on, silent) {
-      var us = units(c);
-      if (on) us.forEach(function (u) { if (u.id !== id && isOpen(c, u.id) && !isLocked(c, u.id)) setOpen(c, u.id, false); });
+      var us = units(c), self = us.filter(function (u) { return u.id === id; })[0];
+      if (on && !(self && self.free)) us.forEach(function (u) { if (u.id !== id && !u.free && isOpen(c, u.id) && !isLocked(c, u.id)) setOpen(c, u.id, false); });
       setOpen(c, id, on);
       paint(c, us);
       if (on && !silent && c.onOpen) c.onOpen(id);   // a linked panel follows (the toolbox shows the group of the section in focus, and the other way round)

@@ -1,7 +1,8 @@
 {
   "_": "Differences between getcadcraft.com/use/<app>/<version> and the browser edition that are meant to be there (devshell/site-check.mjs). A key is '<online|local>:<name>', '<block>.<key>' or a prefix ending in *. Only what is NOT listed here fails the check, so put a gap here only once it is understood, with why.",
   "html": {
-    "data-edition=∅|browser": "the edition marks its page (render.php --edition); the site's page is not an edition"
+    "data-edition=∅|browser": "the edition marks its page (render.php --edition); the site's page is not an edition",
+    "data-cc-splash-p=(script)|0": "the site inlines app-boot.js in its page (which sets it as the splash advances); the edition loads the same file by src, after the splash's own starting \"0\""
   },
   "body": {},
   "appbar": {

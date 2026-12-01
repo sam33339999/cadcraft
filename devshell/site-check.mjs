@@ -75,7 +75,11 @@ function pageFacts(h) {
   const html = attrsOf((h.match(/<html\b([^>]*)>/i) || [])[1] || '');
   delete html.lang;   // the language the page was rendered in, not a difference
   const inline = [...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
-  for (const m of inline.matchAll(/document\.documentElement\.setAttribute\(\s*["']([\w-]+)["']\s*,\s*["']([^"']*)["']\s*\)/g)) if (!/^data-cc-ws-boot$/.test(m[1])) html[m[1]] = m[2];
+  // set by an inline script: a literal value as it is, anything else as "(script)"; H= / d= are the shorthands the site's scripts use for documentElement
+  for (const m of inline.matchAll(/(?:document\.documentElement|\bH|\bd)\.setAttribute\(\s*["']([\w-]+)["']\s*,\s*(["'][^"']*["']|[^)]+)\)/g)) {
+    const lit = /^["']([^"']*)["']$/.exec(m[2].trim());
+    html[m[1]] = lit ? lit[1] : '(script)';
+  }
   const body = new Set((((h.match(/<body\b[^>]*class="([^"]*)"/i) || [])[1]) || '').split(/\s+/).filter(Boolean));
   const json = {};
   for (const m of h.matchAll(/<script type="application\/json" id="([\w-]+)">([\s\S]*?)<\/script>/g)) { try { json[m[1]] = JSON.parse(m[2]); } catch { json[m[1]] = m[2]; } }
@@ -193,7 +197,7 @@ if (WITH_APP) for (const u of [...new Set([...on.preload, ...Object.values(on.im
 
 section(`files: ${files.filter((f) => f.cat === 'shell').length} shell files, ${files.filter((f) => f.cat === 'layout').length} built-in layouts${WITH_APP ? `, ${files.filter((f) => f.cat === 'app').length} app files` : ' (app files: --app)'}`);
 const got = await pool(files, 12, async (f) => f.text !== undefined ? Buffer.from(f.text) : (await get(f.url, false)).body);
-let same = 0; const fixed = [], ours = [];
+let same = 0; const fixed = [], ours = [], pinned = [];
 files.forEach((f, i) => {
   const remote = got[i], abs = path.join(ROOT, f.rel);
   if (!remote) { item('files', 'unreachable:' + f.rel, `${f.rel}: the site did not serve ${f.url}`); return; }
@@ -203,12 +207,15 @@ files.forEach((f, i) => {
   }
   const local = fs.readFileSync(abs);
   if (local.equals(remote)) { same++; return; }
+  // the site freezes a release with its libraries' versions in place of /current/ (edition.mjs does the same when it packs): not a change
+  const pin = (b) => b.toString('latin1').replace(/(\/assets\/vendor\/[\w.-]+\/)(current|\d+(?:\.\d+)+)\//g, '$1V/');
+  if (pin(local) === pin(remote)) { same++; pinned.push(f.rel); return; }
   const snap = gitMain(f.rel);
   const who = !snap ? 'not in upstream main' : snap.equals(remote) ? 'changed here (the site still serves upstream\'s)' : snap.equals(local) ? 'site is newer than upstream\'s snapshot' : 'differs from the site and from upstream';
   if (snap && snap.equals(remote)) { ours.push(f.rel); return; }   // this clone's own change: the site still serves upstream's file
   item('files', 'differs:' + f.rel, `${f.rel}: ${who} (${local.length} → ${remote.length} bytes)`);
 });
-out.push(`  same   ${same} file(s), byte for byte`);
+out.push(`  same   ${same} file(s), byte for byte${pinned.length ? ` (${pinned.length} once the site's pinned library versions are read as /current/: ${pinned.join(', ')})` : ''}`);
 if (ours.length) out.push(`  info   ${ours.length} changed here, the site still serving upstream's: ${ours.join(', ')}`);
 
 console.log(out.join('\n'));

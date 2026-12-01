@@ -181,7 +181,9 @@ ob_start();
 <?php endif; ?>
 <?php if ($__wsCfg): /* workspace layouts (0.7 WS.6) */ ?>
   <link rel="stylesheet" href="<?= $R ?>assets/css/app-workspace.css">
-  <script>(function(){try{if(window.matchMedia&&matchMedia('(max-width: 760px)').matches)return;var w=new URLSearchParams(location.search).get('workspace')||localStorage.getItem('cc-workspace')<?= $__wsDefault !== '' ? '||(navigator.webdriver?null:' . json_encode($__wsDefault) . ')' : '' ?>;if(w==='live')w='docked';var ok=<?= json_encode($__wsCfg['layouts']) ?>.indexOf(w)>=0||/^addon:/.test(w||'');if(!ok&&/^file:[a-z][a-z0-9-]{1,39}$/.test(w||'')){var f=JSON.parse(localStorage.getItem('cc-workspace-files')||'{}');ok=!!f&&typeof f[w.slice(5)]==='string';}if(ok)document.documentElement.setAttribute('data-cc-ws-boot',w)}catch(e){}})()</script>
+<?php /* as the site's app-shell.inc: this app's own pick first (cc-workspace-app, Settings › "This app", from 0.12.1), then the one for every app;
+     data-cc-ws-paint says which pre-paint frame to show (the .ws-prepaint after the bar; app-shell.css) */ ?>
+  <script>(function(){try{if(window.matchMedia&&matchMedia('(max-width: 760px)').matches)return;var w=new URLSearchParams(location.search).get('workspace')||(function(){var m=JSON.parse(localStorage.getItem('cc-workspace-app')||'{}');return m&&typeof m[<?= json_encode($app['slug']) ?>]==='string'?m[<?= json_encode($app['slug']) ?>]:null})()||localStorage.getItem('cc-workspace')<?= $__wsDefault !== '' ? '||(navigator.webdriver?null:' . json_encode($__wsDefault) . ')' : '' ?>;if(w==='live')w='docked';var ok=<?= json_encode($__wsCfg['layouts']) ?>.indexOf(w)>=0||/^addon:/.test(w||'');if(!ok&&/^file:[a-z][a-z0-9-]{1,39}$/.test(w||'')){var f=JSON.parse(localStorage.getItem('cc-workspace-files')||'{}');ok=!!f&&typeof f[w.slice(5)]==='string';}if(ok)document.documentElement.setAttribute('data-cc-ws-boot',w);if(ok)document.documentElement.setAttribute('data-cc-ws-paint',["pro-cad1","pro-cad2","pro-cad3","pro-cad4"].indexOf(w)>=0?'pro':'plain')}catch(e){}})()</script>
 <?php endif; ?>
 <?php foreach ($__manifest['css'] ?? [] as $c): ?>
   <link rel="stylesheet" href="<?= e($__build['url'] . $c) ?>">
@@ -278,9 +280,94 @@ ob_start();
   })();
   </script>
 </header>
+<?php if ($__wsCfg):
+    /* as the site's app-prepaint.inc: the layout's frame under the bar while its code loads (app-shell.css .ws-prepaint), gone when the engine drops
+       data-cc-ws-boot. The drawing area as the app's empty view looks (grid · axes · planes · plain) and the room for a docked command line; the
+       script replays the frame app-boot.js measured at the last start (localStorage cc-ws-frame). */
+    $__pp = ['cadcraft' => ['grid', '4.625rem'], 'modelcraft' => ['axes', '0rem'], 'partcraft' => ['planes', '0rem']][$app['slug']] ?? ['plain', '0rem']; ?>
+<div class="ws-prepaint" aria-hidden="true" data-pp-view="<?= e($__pp[0]) ?>" style="--pp-cmd:<?= e($__pp[1]) ?>">
+  <span class="pp-tabs"></span><span class="pp-ribbon"></span><span class="pp-options"></span>
+  <span class="pp-left"><i></i></span><span class="pp-view"><i></i></span><span class="pp-right"><i></i></span>
+  <span class="pp-cmd"></span><span class="pp-status"></span>
+</div>
+<script>(function(){try{
+  var H=document.documentElement,w=H.getAttribute('data-cc-ws-boot'),pp=document.currentScript.previousElementSibling;if(!w||!pp)return;
+  var all=JSON.parse(localStorage.getItem('cc-ws-frame')||'{}')||{},key=location.pathname.split('/').slice(1,3).join('/')+'|'+w+'|'+(H.getAttribute('data-space')||'')+(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'d':'l'),f=all[key];
+  if(!f||!f.boxes||!f.boxes.length||!(f.vw>0)||!(f.vh>0))return;
+  var top=f.top||0,vh=f.vh-top,html='';
+  for(var i=0;i<f.boxes.length;i++){var b=f.boxes[i],s='',r=f.vw-b.l-b.w,t=b.t-top,bo=f.vh-b.t-b.h;
+    if(b.w>f.vw*0.5)s+='left:'+b.l+'px;right:'+r+'px;';else if(b.l+b.w/2<f.vw/2)s+='left:'+b.l+'px;width:'+b.w+'px;';else s+='right:'+r+'px;width:'+b.w+'px;';
+    if(b.h>vh*0.5)s+='top:'+t+'px;bottom:'+bo+'px;';else if(t+b.h/2<vh/2)s+='top:'+t+'px;height:'+b.h+'px;';else s+='bottom:'+bo+'px;height:'+b.h+'px;';
+    s+='background-color:'+b.c+';';if(b.bt)s+='border-top:1px solid '+b.bt+';';if(b.br)s+='border-right:1px solid '+b.br+';';if(b.bb)s+='border-bottom:1px solid '+b.bb+';';if(b.bl)s+='border-left:1px solid '+b.bl+';';
+    html+='<span class="pp-box'+(b.v?' pp-grid':'')+'" style="'+s.replace(/[<>"]/g,'')+'"></span>';}
+  pp.innerHTML=html;pp.className='ws-prepaint is-replay';pp.style.top=top+'px';pp.style.backgroundColor=String(f.bg||'').replace(/[<>"]/g,'');H.setAttribute('data-cc-frame','1');
+}catch(e){}})()</script>
+<?php endif; ?>
 <?php require "$__appDir/ui.inc"; ?>
 <?php require __DIR__ . '/site/core/components/app-settings.inc'; ?>
 <aside class="help-panel" data-help-panel role="complementary" aria-label="Help" data-os-default="windows"<?= $edition !== null ? ' data-site="' . e($__site) . '"' : '' ?> hidden></aside>
+<?php /* as the site's app-about.inc: "About <app>" (app-about.js; Help › About, window 'cc-about-open'). In an edition the help panel's data-site makes
+   app-about.js hide the form and link to the site's support page instead (a static page cannot post it), so the site's _csrf and honeypot are left out.
+   Its links are the site's full addresses, not the site's "/support" + data-about-site (which app-about.js prefixes): an edition may have no
+   absolute paths (edition.mjs), and that prefix would then be doubled. */
+$__siteHost = preg_replace('~^[a-z]+://~', '', $__site); ?>
+<dialog class="about-dialog" data-about aria-labelledby="cc-about-title" data-support="/support" data-app="<?= e($app['slug']) ?>" data-name="<?= e($app['name']) ?>">
+  <div class="about-head">
+    <span class="about-brand"><span class="about-mark" data-about-mark aria-hidden="true"></span>
+      <h2 id="cc-about-title"><?= Lang::e('shell.about.title', ['app' => $app['name']]) ?></h2></span>
+    <button type="button" class="help-icon" data-about-close aria-label="<?= Lang::e('shell.about.close') ?>" title="<?= Lang::e('shell.about.close') ?>"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <dl class="about-facts" data-about-facts>
+    <dt><?= Lang::e('shell.about.app') ?></dt><dd><?= e($app['name']) ?></dd>
+    <dt><?= Lang::e('shell.about.edition') ?></dt><dd data-about-edition><?= Lang::e('shell.about.edition.web') ?></dd>
+    <dt><?= Lang::e('shell.about.version') ?></dt><dd data-about-version><?= e((string)($edition ?? $__ver)) ?></dd>
+    <dt><?= Lang::e('shell.about.home') ?></dt><dd><a href="<?= e($__site) ?>/" target="_blank" rel="noopener"><?= e($__siteHost) ?></a></dd>
+  </dl>
+  <h3 class="about-sub"><?= Lang::e('shell.about.report') ?></h3>
+  <form class="about-form" data-about-form method="post" action="<?= e($__site) ?>/api/contact" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="form_id" value="contact">
+    <input type="hidden" name="return" value="/support">
+    <input type="hidden" name="topic" value="bug">
+    <input type="hidden" name="message" data-about-message>
+    <div class="about-row">
+      <label><span><?= Lang::e('shell.about.name') ?></span><input type="text" name="name" required maxlength="120" autocomplete="name" value=""></label>
+      <label><span><?= Lang::e('shell.about.email') ?></span><input type="email" name="email" required maxlength="190" autocomplete="email" value=""></label>
+    </div>
+    <label><span><?= Lang::e('shell.about.what') ?></span><textarea data-about-text required maxlength="4200" rows="5" placeholder="<?= Lang::e('shell.about.what.hint') ?>"></textarea></label>
+    <fieldset class="about-assist" data-about-assist hidden>
+      <label class="about-check"><input type="checkbox" data-about-steps checked> <span><?= Lang::e('shell.about.assist.steps') ?></span></label>
+      <details class="about-see"><summary><?= Lang::e('shell.about.assist.steps.see') ?></summary><pre data-about-steps-view></pre></details>
+      <label class="about-check"><input type="checkbox" data-about-excerpt> <span><?= Lang::e('shell.about.assist.excerpt') ?></span></label>
+      <details class="about-see"><summary><?= Lang::e('shell.about.assist.excerpt.see') ?></summary><pre data-about-excerpt-view></pre></details>
+      <p class="about-hint"><?= Lang::e('shell.about.assist.note') ?></p>
+    </fieldset>
+    <p class="about-status" role="status" data-about-status hidden></p>
+    <p class="about-status" data-about-followed hidden><a href="<?= e($__site) ?>/suggest" data-about-follow target="_blank" rel="noopener"><?= Lang::e('shell.about.assist.follow') ?></a></p>
+    <div class="about-foot">
+      <button type="submit" class="btn-plot" data-about-send><?= Lang::e('shell.about.send') ?></button>
+      <a href="<?= e($__site) ?>/support" target="_blank" rel="noopener"><?= Lang::e('shell.about.support') ?></a>
+    </div>
+    <p class="about-hint"><?= Lang::e('shell.about.privacy') ?></p>
+  </form>
+  <p class="about-offline" data-about-offline hidden><?= Lang::e('shell.about.offline') ?> <a href="<?= e($__site) ?>/support" target="_blank" rel="noopener"><?= e($__siteHost) ?>/support</a></p>
+</dialog>
+<?php /* as the site's app-newhere.inc: "I'm new…", the short tour for a first start (app-newhere.js fills the steps) */ ?>
+<aside class="newhere tour-toast" data-newhere popover="manual" role="dialog" aria-modal="false" aria-labelledby="nh-title" data-app="<?= e($app['slug']) ?>" data-name="<?= e($app['name']) ?>">
+  <div class="nh-head">
+    <p class="nh-step" data-newhere-step></p>
+    <button type="button" class="help-icon" data-newhere-close aria-label="<?= Lang::e('shell.newhere.close') ?>" title="<?= Lang::e('shell.newhere.close') ?>"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <h2 class="nh-title" id="nh-title" data-newhere-title><?= Lang::e('shell.newhere.title') ?></h2>
+  <div class="nh-body" data-newhere-body></div>
+  <ol class="nh-dots" data-newhere-dots aria-hidden="true"></ol>
+  <div class="nh-foot">
+    <button type="button" class="nh-btn nh-quiet" data-newhere-skip><?= Lang::e('shell.newhere.skip') ?></button>
+    <span class="nh-grow"></span>
+    <button type="button" class="nh-btn" data-newhere-back hidden><?= Lang::e('shell.newhere.back') ?></button>
+    <button type="button" class="nh-btn nh-primary" data-newhere-next><?= Lang::e('shell.newhere.next') ?></button>
+  </div>
+</aside>
+<div class="newhere-ring" data-newhere-ring popover="manual" aria-hidden="true"></div>
 <?= Lang::bootTag() ?>
 <?php if ($__editionData !== null): ?>
 <script type="application/json" id="cc-edition"><?= json_embed($__editionData) ?></script>
@@ -322,6 +409,7 @@ ob_start();
 <?php endif; ?>
 <?php if (AppBuilds::devices($__build)): /* input devices (0.8 Track ID): same module and settings as the site */ ?>
 <script type="application/json" id="cc-devices"><?= json_embed(['app' => $app['slug'], 'appName' => $app['name']]) ?></script>
+<script type="application/json" id="cc-pen"><?= json_embed(['on' => true]) ?></script><?php /* the pen (app-pen.js, loaded by app-devices-ui.js): on, as the site's .env PEN_SHARED=1 */ ?>
 <script type="module" src="<?= $R ?>assets/js/app-devices-ui.js"></script>
 <?php endif; ?>
 <?php if (is_file($__appDir . '/addons.js') && ($__manifest['addons'] ?? null) !== 'own'): /* FX.43: the shell's add-on boot for builds with the loader and no loader start of their own, as app-shell.inc. It works offline: bundled add-ons and packages added from a file; its licence files make no call (a paid item needs the entitlement a signed-in site gives, and says so). */ ?>

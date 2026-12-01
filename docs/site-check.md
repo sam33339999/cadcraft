@@ -32,13 +32,15 @@ node devshell/site-check.mjs --local http://127.0.0.1:8000/   # 直接比對執�
 
 | 區塊 | 對應到哪裡 | 例子 |
 |---|---|---|
-| `<html>` 屬性 | `render.php` 的 `<html>` 和 `</head>` 前的 inline script | `data-cc-ws-edit` |
+| `<html>` 屬性 | `render.php` 的 `<html>`，以及 inline script 設定的屬性。值是運算式時記成 `(script)`，所以「線上會設、本機不會設」也抓得到 | `data-cc-ws-edit`、`data-cc-ws-paint` |
 | `<body>` class | `render.php` 的 `<body class>` | `shell-bar-next`、`shell-lab` |
 | 上方列 | `render.php` 的 `<header class="app-bar">`（網站的 `app-bar.inc`） | Find、「更多」選單 |
 | 內嵌設定 | `render.php` 的 `<script type="application/json" id=…>` | `cc-workspace` 的樣式清單和預設、`cc-pen` |
 | 載入的檔案 | `<script>`、`<link>`、import map、modulepreload | |
 | 元件 | 頁面上的 `data-*`。只在線上出現，代表網站有某個元件的 HTML，`render.php` 沒輸出 | `data-about`（關於對話框）、`data-newhere`（新手導覽） |
 | 檔案內容 | 線上引用到的 shell 檔、內建樣式（`--app` 再加上 app 檔）逐 byte 比對 | |
+
+網站凍結版本時，會把 `/assets/vendor/<函式庫>/current/` 換成實際版本號（`edition.mjs` 打包時也會這樣換）。只差在這裡的檔案算相同，報告會註明。
 
 檔案不同時，會再拿上游的 `main` 比一次，分成三種：
 
@@ -63,16 +65,20 @@ node devshell/site-check.mjs --local http://127.0.0.1:8000/   # 直接比對執�
 - **不會**：覆蓋已經存在的檔案（網站較新的檔案只回報，要不要換由人決定），也不會改 `render.php`、`stubs.php`。
   下載回來的檔案不會自動 commit，而且 `render.php` 可能還要跟著改才會用到它們。補完再跑一次就知道。
 
-## 2026-12-01 跑 0.12.1 時還剩的差異
+## 紀錄：2026-12-01 在 0.12.1 上找到並補上的
 
-修好介面樣式和上方列（`3422ff80`）之後，`make site-check` 還列出 8 項，都是真的缺漏，還沒處理：
+在修正前的 commit（`7eeb9345`）上跑，它把當時手動找出的問題全部列出來了：缺 10 個樣式檔、沒有預設 PRO-cad1、少了 `data-cc-ws-edit`、`shell-bar-next` 和新的上方列。這些在 `3422ff80` 補上。
 
-| 差異 | 是什麼 | 要補什麼 |
+之後它又列出 8 項，加上新的 `<html>` 屬性判斷多抓到 1 項，都在 `render.php` 補上，HTML 照抄線上頁面，文字改用 `Lang::e` 輸出：
+
+| 差異 | 是什麼 | 怎麼補 |
 |---|---|---|
-| `data-about`（加上 `data-name`、`data-support`） | 「關於 CadCraft」對話框。`app-about.js` 有載入，但找不到對話框的 HTML 就什麼都不做。實測送出 `cc-about-open`：線上 0.12.1 會打開對話框，本機沒反應 | 網站的 about 元件 |
-| `data-newhere` | 第一次開啟時的「初次使用？」導覽 | 網站的 `app-newhere.inc` |
-| `data-pp-view` | 載入時先畫出版面骨架（`ws-prepaint`），避免閃爍 | `app-shell.inc` 裡的那一段 |
-| `cc-pen` | 觸控筆支援（壓力、傾斜、懸停），網站是 `{"on":true}` | `render.php` 輸出 `cc-pen` |
-| `site.css`、`app-settings.js` | 網站在 0.12.1 發版後又改了 | 要不要換成網站的版本 |
+| `data-about`（加上 `data-name`、`data-support`） | 「關於 CadCraft」對話框。`app-about.js` 找不到對話框就什麼都不做：送出 `cc-about-open`，線上會打開，本機沒反應 | 輸出對話框（網站的 `app-about.inc`）。離線版會隱藏表單、改連到網站的 support 頁，所以拿掉網站專用的 `_csrf` 和防機器人欄位。連結直接用網站的完整網址：離線版不能有絕對路徑，而 `data-about-site` 會讓網址被加兩次 |
+| `data-newhere` | 第一次開啟時的「初次使用？」導覽 | 輸出導覽卡片和光圈（網站的 `app-newhere.inc`） |
+| `data-pp-view` | 載入時先畫出版面骨架（`.ws-prepaint`） | 輸出骨架和重播上次版面的 script（網站的 `app-prepaint.inc`）。各 app 的畫面種類和指令列高度，取自線上頁面 |
+| `data-cc-ws-paint`（新判斷抓到的） | 骨架的 CSS 要靠這個屬性才會顯示 | 開機 script 照網站設定它 |
+| 開機 script 的 `cc-workspace-app` | 0.12.1 設定裡「這個 app」的介面樣式，開機時沒被採用 | 開機 script 先讀它，和網站一樣 |
+| `cc-pen` | 觸控筆支援（網站 `.env` 的 `PEN_SHARED=1`） | 輸出 `{"on":true}` |
+| `site.css`、`app-settings.js` | 網站在 0.12.1 發版後又改了（導覽列欄寬；TakeoffCraft 用的 `data-af-free` 區段） | 換成網站的版本 |
 
-在修正前的 commit（`7eeb9345`）上跑，它把當時手動找出的問題全部列出來了：缺 10 個樣式檔、沒有預設 PRO-cad1、少了 `data-cc-ws-edit`、`shell-bar-next` 和新的上方列。
+補完之後：`make site-check` 和 `--app`（885 個檔案）都沒有新差異。用 Chrome 和線上 0.12.1 對照，關於對話框、導覽、觸控筆模組、「這個 app」樣式的行為都一致，截圖只差導覽按鈕上一個詞（網站的翻譯檔較新）。
