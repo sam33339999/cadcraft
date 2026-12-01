@@ -238,8 +238,15 @@ try {
     shell: Object.fromEntries(Object.entries(kit.shell).map(([k, s]) => [k, s.version])),
     origin: kit.site, packed: { at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), build: label },
   }, null, 4));
-  const r = spawnSync(run.cmd, [...run.pre, path.join(stage, 'devshell/render.php'), '--edition', label, '--out', path.join(ed, 'index.html')], { encoding: 'utf8' });
-  if (r.status !== 0) die('render --edition failed:\n' + r.stdout + r.stderr);
+  // A renderer that stops (a fatal error) first flushes the page it had (about 1 MB) to stdout, then says why: nophp on stderr, PHP at the end of
+  // stdout. So the buffer must hold the whole page (spawnSync's default of 1 MB cut it, killed the renderer and lost the reason), and the report
+  // gives the reason first and only the page's last lines, not the page.
+  const r = spawnSync(run.cmd, [...run.pre, path.join(stage, 'devshell/render.php'), '--edition', label, '--out', path.join(ed, 'index.html')], { encoding: 'utf8', maxBuffer: 256 << 20 });
+  if (r.status !== 0) {
+    const how = r.error ? r.error.message : r.signal ? 'killed by ' + r.signal : 'exit ' + r.status;
+    const tail = (r.stdout || '').trimEnd().split('\n').slice(-6).join('\n').slice(-800);
+    die(`render --edition failed (${run.name}, ${how})${r.stderr.trim() ? ':\n' + r.stderr.trim() : ''}${tail ? '\nthe page stopped at:\n' + tail : ''}`);
+  }
 } finally { fs.rmSync(stage, { recursive: true, force: true }); }
 {
   const f = path.join(ed, 'index.html');
