@@ -269,6 +269,7 @@ node test.mjs --edition ../../dist/cadcraft-browser-edition-vdev
 | `cc-bridge.js` | 橋接腳本 | 接自訂 API 的檔案庫（要依你的 API 修改） |
 | `cc-bridge-webos.js` | 橋接腳本 | 放進 Web OS 的視窗（iframe），用 postMessage 交給父頁面讀寫；協定見 `WEBOS.md` |
 | `WEBOS.md` | 規格 | 和 Web OS 端約定的協定與 host 行為 |
+| `WEBOS-PROGRESS.md` | 進度 | 接進 Web OS 做到哪裡、還沒做的事、之後怎麼發新版 |
 | `package-webos.sh` | 打包 | 產生 `cadcraft-web-<版本>.zip`（瀏覽器版＋已插好的 `cc-bridge-webos.js`）和 `.sha256`；推 `web-v<版本>` tag 時由 `.github/workflows/web-release.yml` 執行並發 Release |
 | `nginx-example.conf` | 前門（正式） | nginx 設定範例，實測過 |
 | `proxy.mjs` | 前門（測試） | CadCraft 網頁（資料夾或 `--edition-url`）＋現成檔案庫放在同一個網址 |
